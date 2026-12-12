@@ -1,106 +1,113 @@
-
 round_to = 5
 
-PROGRAM_PRESCRIPTIONS = {
-    "hypertrophy": {
-        "main": {
-            "sets": [3, 3, 4, 2, 4, 4, 3, 2],
-            "reps": [12, 10, 8, 15, 10, 8, 6, 12],
-            "rep_to_pct_1rm": {
-                6: 0.77,
-                8: 0.72,
-                10: 0.67,
-                12: 0.62,
-                15: 0.54,
-            },
-        },
-        "main_aux": {
-            "sets": [3, 3, 3, 2, 3, 4, 3, 2],
-            "reps": [12, 10, 10, 15, 10, 8, 8, 12],
-            "rep_to_pct_1rm": {
-                8: 0.70,
-                10: 0.65,
-                12: 0.60,
-                15: 0.52,
-            },
-        },
-        "aux": {
-            "sets": [2, 3, 3, 1, 3, 3, 2, 2],
-            "reps": [15, 15, 12, 15, 12, 10, 10, 15],
-            "rep_to_pct_1rm": {
-                10: 0.60,
-                12: 0.56,
-                15: 0.48,
-            },
-        },
-    },
-
-    "strength": {
-        "main": {
-            "sets": [3, 4, 4, 2, 4, 5, 4, 2],
-            "reps": [5, 4, 3, 5, 4, 3, 2, 3],
-            "rep_to_pct_1rm": {
-                2: 0.88,
-                3: 0.84,
-                4: 0.80,
-                5: 0.76,
-            },
-        },
-        "main_aux": {
-            "sets": [3, 3, 4, 2, 3, 4, 3, 2],
-            "reps": [8, 6, 6, 10, 6, 5, 5, 8],
-            "rep_to_pct_1rm": {
-                5: 0.78,
-                6: 0.74,
-                8: 0.68,
-                10: 0.60,
-            },
-        },
-        "aux": {
-            "sets": [2, 2, 2, 1, 2, 3, 2, 1],
-            "reps": [15, 12, 10, 15, 12, 10, 10, 15],
-            "rep_to_pct_1rm": {
-                10: 0.60,
-                12: 0.55,
-                15: 0.47,
-            },
-        },
-    },
-
-    "balanced": {
-        "main": {
-            "sets": [3, 4, 4, 2, 4, 4, 3, 2],
-            "reps": [8, 6, 5, 10, 6, 5, 4, 6],
-            "rep_to_pct_1rm": {
-                4: 0.82,
-                5: 0.78,
-                6: 0.75,
-                8: 0.70,
-                10: 0.62,
-            },
-        },
-        "main_aux": {
-            "sets": [3, 3, 3, 2, 3, 3, 3, 2],
-            "reps": [12, 10, 8, 12, 10, 8, 6, 10],
-            "rep_to_pct_1rm": {
-                6: 0.74,
-                8: 0.69,
-                10: 0.64,
-                12: 0.58,
-            },
-        },
-        "aux": {
-            "sets": [2, 3, 3, 1, 3, 3, 2, 2],
-            "reps": [15, 12, 12, 15, 12, 10, 10, 15],
-            "rep_to_pct_1rm": {
-                10: 0.59,
-                12: 0.55,
-                15: 0.48,
-            },
-        },
-    },
+# A rough reps-to-load model used for both estimating a max and suggesting loads.
+one_rm_conversion_key = {
+    1: 1.00,
+    2: 0.97,
+    3: 0.94,
+    4: 0.92,
+    5: 0.89,
+    6: 0.86,
+    7: 0.83,
+    8: 0.81,
+    9: 0.78,
+    10: 0.75,
+    11: 0.73,
+    12: 0.71,
 }
 
+
+def percent_1rm_for_reps(reps_possible: int) -> float:
+    if reps_possible < 1:
+        raise ValueError("reps_possible must be positive")
+    if reps_possible in one_rm_conversion_key:
+        return one_rm_conversion_key[reps_possible]
+    return 30 / (30 + reps_possible)
+
+
+def _profile(sets, reps, rir):
+    if len(sets) != len(reps) or len(sets) != len(rir):
+        raise ValueError("Each prescription week needs sets, reps, and RIR.")
+    return {
+        "sets": sets,
+        "reps": reps,
+        "rir": rir,
+        # Reference for callers of get_role_profile. Actual loading uses each week's RIR.
+        "rep_to_pct_1rm": {count: percent_1rm_for_reps(count + 2) for count in reps},
+    }
+
+
+# Eight weeks. Weeks 4 and 8 use fewer work sets and more reps in reserve.
+PROGRAM_PRESCRIPTIONS = {
+    "hypertrophy": {
+        "main": _profile(
+            [3, 3, 4, 2, 3, 4, 4, 2],
+            [10, 10, 8, 10, 10, 8, 8, 10],
+            [3, 2, 2, 4, 2, 2, 2, 4],
+        ),
+        "main_aux": _profile(
+            [2, 3, 3, 2, 3, 3, 3, 2],
+            [12, 12, 10, 12, 12, 10, 10, 12],
+            [3, 2, 2, 4, 2, 2, 2, 4],
+        ),
+        "aux": _profile(
+            [2, 2, 3, 1, 2, 3, 3, 1],
+            [15, 15, 12, 15, 15, 15, 12, 15],
+            [3, 2, 2, 4, 2, 2, 1, 4],
+        ),
+    },
+    "strength": {
+        "main": _profile(
+            [3, 3, 3, 2, 3, 3, 3, 2],
+            [5, 4, 4, 5, 4, 3, 3, 5],
+            [3, 3, 2, 4, 2, 2, 2, 4],
+        ),
+        "main_aux": _profile(
+            [2, 3, 3, 2, 3, 3, 3, 2],
+            [8, 8, 7, 8, 8, 7, 6, 8],
+            [3, 3, 2, 4, 3, 2, 2, 4],
+        ),
+        "aux": _profile(
+            [2, 2, 2, 1, 2, 2, 2, 1],
+            [15, 12, 12, 15, 12, 12, 10, 15],
+            [3, 3, 2, 4, 3, 2, 2, 4],
+        ),
+    },
+    "balanced": {
+        "main": _profile(
+            [3, 3, 3, 2, 3, 3, 3, 2],
+            [8, 8, 6, 8, 8, 6, 6, 8],
+            [3, 2, 2, 4, 3, 2, 2, 4],
+        ),
+        "main_aux": _profile(
+            [2, 3, 3, 2, 3, 3, 3, 2],
+            [12, 10, 8, 12, 10, 10, 8, 12],
+            [3, 3, 2, 4, 3, 2, 2, 4],
+        ),
+        "aux": _profile(
+            [2, 2, 2, 1, 2, 2, 2, 1],
+            [15, 15, 12, 15, 15, 12, 12, 15],
+            [3, 2, 2, 4, 3, 2, 2, 4],
+        ),
+    },
+    "cardio": {
+        "main": _profile(
+            [2, 3, 3, 2, 3, 3, 3, 2],
+            [8, 8, 8, 8, 8, 8, 8, 8],
+            [3, 3, 2, 4, 3, 3, 2, 4],
+        ),
+        "main_aux": _profile(
+            [2, 2, 2, 1, 2, 2, 2, 1],
+            [10, 10, 10, 10, 10, 10, 10, 10],
+            [3, 3, 3, 4, 3, 3, 3, 4],
+        ),
+        "aux": _profile(
+            [2, 2, 2, 1, 2, 2, 2, 1],
+            [12, 12, 12, 12, 12, 12, 12, 12],
+            [3, 3, 2, 4, 3, 3, 2, 4],
+        ),
+    },
+}
 
 ROLE_TO_PRESCRIPTION = {
     "main": "main",
@@ -108,30 +115,15 @@ ROLE_TO_PRESCRIPTION = {
     "isolation": "aux",
 }
 
-
 REST_INTERVALS_SECONDS = {
     "main": 180,
     "main_aux": 120,
-    "aux": 75,
+    "aux": 90,
 }
 
-
 TARGET_RIR_BY_GOAL = {
-    "hypertrophy": {
-        "main": [3, 2, 1, 4, 2, 1, 1, 3],
-        "main_aux": [3, 2, 2, 4, 2, 1, 1, 3],
-        "aux": [2, 2, 1, 4, 1, 1, 0, 3],
-    },
-    "strength": {
-        "main": [3, 3, 2, 5, 2, 1, 1, 3],
-        "main_aux": [3, 2, 2, 4, 2, 1, 1, 3],
-        "aux": [3, 2, 2, 4, 2, 1, 1, 3],
-    },
-    "balanced": {
-        "main": [3, 2, 2, 4, 2, 1, 1, 3],
-        "main_aux": [3, 2, 2, 4, 2, 1, 1, 3],
-        "aux": [2, 2, 1, 4, 1, 1, 1, 3],
-    },
+    goal: {role: profile["rir"] for role, profile in roles.items()}
+    for goal, roles in PROGRAM_PRESCRIPTIONS.items()
 }
 
 
@@ -152,19 +144,3 @@ def get_program_prescription(training_goal: str, exercise_role: str):
         )
 
     return PROGRAM_PRESCRIPTIONS[training_goal][role_key]
-
-
-one_rm_conversion_key = {
-    1: 1.00,
-    2: 0.97,
-    3: 0.94,
-    4: 0.92,
-    5: 0.89,
-    6: 0.86,
-    7: 0.83,
-    8: 0.81,
-    9: 0.78,
-    10: 0.75,
-    11: 0.73,
-    12: 0.71,
-}

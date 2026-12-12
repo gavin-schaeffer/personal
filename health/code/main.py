@@ -15,9 +15,16 @@ from nutrition_calculation import (
 )
 from exercises import EXERCISES
 from lifting_calculations.weight_lifting_program import evaluate_selected_program
-from weekly_program import user_program, normalize_program_goal
+from weekly_program import LIFT_DAY_TITLES, user_program, normalize_program_goal
 from lifting_calculations.program_matrix import attach_weekly_prescriptions
-from constants import ROLE_TO_PRESCRIPTION, REST_INTERVALS_SECONDS, TARGET_RIR_BY_GOAL
+from cardio_program import (
+    CARDIO_DAY_OFFSETS,
+    CARDIO_LIFT_TITLES,
+    CARDIO_RECOVERY_GUIDE,
+    CARDIO_SESSION_GUIDE,
+    CARDIO_WEEKS,
+    normalize_cardio_rank,
+)
 
 
 
@@ -36,38 +43,23 @@ def normalize_rank_for_program(rank_input: str) -> str:
     raise ValueError("rank_input must be one of: E/easy, A/advanced, or I/injured")
 
 
-def get_prescription_role(ex: Dict[str, Any]) -> str:
-    raw_role = (ex.get("role") or "").lower().strip()
-    return ROLE_TO_PRESCRIPTION.get(raw_role, "aux")
+def format_lift_week(ex: Dict[str, Any], week_index: int) -> Dict[str, str]:
+    week = ex["weeks"][week_index]
+    weight = week["weight"]
+    pct = week["pct_1rm"]
+    seconds = week["rest_seconds"]
+    rest = f"{seconds // 60} min" if seconds % 60 == 0 else f"{seconds} sec"
+    reps = f"{week['reps']} per side" if ex.get("per_side") else str(week["reps"])
 
+    return {
+        "weight": f"{weight:g}" if weight is not None else "By RIR",
+        "sets": str(week["sets"]),
+        "reps": reps,
+        "pct": f"{pct:.0%}" if pct is not None else "—",
+        "rir": str(week["rir"]),
+        "rest": rest,
+    }
 
-def get_rest_display(ex: Dict[str, Any]) -> str:
-    prescription_role = get_prescription_role(ex)
-    seconds = REST_INTERVALS_SECONDS.get(prescription_role)
-
-    if not seconds:
-        return "-"
-
-    if seconds >= 120 and seconds % 60 == 0:
-        return f"{seconds // 60} min"
-
-    return f"{seconds} sec"
-
-
-def get_rir_display(ex: Dict[str, Any], training_goal: str, week_index: int) -> str:
-    prescription_role = get_prescription_role(ex)
-
-    rir_by_week = TARGET_RIR_BY_GOAL.get(training_goal, {}).get(prescription_role)
-
-    if not rir_by_week or week_index >= len(rir_by_week):
-        return "-"
-
-    rir = rir_by_week[week_index]
-
-    if rir == 0:
-        return "0-1"
-
-    return str(rir)
 
 def get_training_day_offsets(freq: int) -> List[int]:
     if freq == 5:
@@ -106,7 +98,7 @@ def build_maxes_list(selected_program: List[List[Dict[str, Any]]]) -> List[Tuple
             one_rm = ex.get("one_rm")
 
             if isinstance(one_rm, (int, float)):
-                out.append((name, int(one_rm)))
+                out.append((name, round(one_rm)))
                 seen.add(name)
 
     return out
@@ -114,55 +106,28 @@ def build_maxes_list(selected_program: List[List[Dict[str, Any]]]) -> List[Tuple
 
 def build_inputs_text_last_week(
     selected_program: List[List[Dict[str, Any]]],
-    training_goal: str = "hypertrophy",
+    day_titles: Tuple[str, ...] = (),
 ) -> str:
-    lines: List[str] = []
-    num_weeks = None
-
-    for day in selected_program:
-        for ex in day:
-            weeks = ex.get("weeks")
-            if weeks:
-                num_weeks = len(weeks)
-                break
-
-        if num_weeks is not None:
-            break
-
-    if not num_weeks or num_weeks < 1:
-        raise RuntimeError("Expected at least 1 week attached to exercises. Check attach_weekly_prescriptions().")
-
+    num_weeks = infer_num_weeks(selected_program)
     week_index = num_weeks - 1
-    week_label = week_index + 1
-
-    lines.append(f"=== Week {week_label} Inputs Snapshot ===")
-    lines.append(f"Generated on: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-    lines.append("")
+    lines = [
+        f"=== Week {num_weeks} Inputs Snapshot ===",
+        f"Generated on: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
+        "",
+    ]
 
     for day_idx, day in enumerate(selected_program, start=1):
-        lines.append(f"Day {day_idx}")
+        lines.append(day_titles[day_idx - 1] if day_titles else f"Day {day_idx}")
 
         for ex in day:
             name = ex.get("name", ex.get("key", "<unknown>"))
-            one_rm = ex.get("one_rm", "N/A")
-            weeks = ex.get("weeks", [])
-
-            if week_index < len(weeks):
-                w = weeks[week_index]
-                reps = w.get("reps", "N/A")
-                weight = w.get("weight", "N/A")
-                pct = w.get("pct_1rm", None)
-                pct_text = f"{round(pct * 100)}% 1RM" if isinstance(pct, (int, float)) else "N/A"
-                sets = w.get("sets", "N/A")
-                rir_text = get_rir_display(ex, training_goal, week_index)
-                rest_text = get_rest_display(ex)
-
-                lines.append(
-                    f"- {name} | 1RM: {one_rm} | try: {sets} sets x {reps} reps "
-                    f"@ {weight} lbs ({pct_text}) | RIR: {rir_text} | Rest: {rest_text}"
-                )
-            else:
-                lines.append(f"- {name} | 1RM: {one_rm} | try: (no data)")
+            one_rm = ex.get("one_rm")
+            max_text = f"{one_rm:.0f} lb" if one_rm is not None else "—"
+            work = format_lift_week(ex, week_index)
+            lines.append(
+                f"- {name} | Est. 1RM: {max_text} | {work['sets']} sets x {work['reps']} "
+                f"| Load (lb): {work['weight']} | RIR: {work['rir']} | Rest: {work['rest']}"
+            )
 
         lines.append("")
 
@@ -498,16 +463,24 @@ def main():
     height_input = input("Height (ft,in): ")
     body_fat_input = float(input("Approximate body fat percentage (just integers, no sign): "))
     sleep_score_input = float(input("Approximate hours of Sleep per night? (ex. 7.5): "))
-    lifting_frequency_input = int(input("How many days a week do you lift weights? "))
+    plan_input = input("Training plan? Hypertrophy, Strength, Balanced, or Cardio (H, S, B, or C): ")
+    training_goal = normalize_program_goal(plan_input)
+    is_cardio = training_goal == "cardio"
+    training_goal_label = training_goal.title()
+
+    lifting_frequency_input = 3 if is_cardio else int(input("How many days a week do you lift weights? "))
     training_age_input = int(input("How long have you been strength training in years? "))
-    cardio_frequency_input = int(input("How many days a week do you do cardio? "))
+    cardio_frequency_input = 2 if is_cardio else int(input("How many days a week do you do cardio? "))
     daily_step_activity_input = int(input("How many steps do you get approximately every day? "))
     job_type_input = str(input("What type of Job do you have? Sedentary (desk job), Moderate(retail), Active (Construction). "))
-    rank_input_raw = input("Easy, Advanced, or Injured (E, A, or I): ").lower()
+    rank_input_raw = input("Lifting level (E for Easy, A for Advanced): ")
     rank_input = normalize_rank_for_program(rank_input_raw)
-    lifting_goal_input = input("Lifting goal? Hypertrophy, Strength, or Balanced (H, S, or B): ").lower()
-    training_goal = normalize_program_goal(lifting_goal_input)
-    training_goal_label = training_goal.title()
+    cardio_rank = None
+    if is_cardio:
+        running_level_input = input(
+            "Running level (E for new runner, M if a 5K is doable but hard, A if a 5K feels easy): "
+        )
+        cardio_rank = normalize_cardio_rank(running_level_input)
     nutrition_goal = input("lose, gain, or maintain? (L, G, or M): ").lower()
     nutrition_goal_level = input("Goal rank? Aggressive, or Moderate (A or M): ").lower()
 
@@ -555,14 +528,13 @@ def main():
     )
 
     selected = user_program(rank_input, lifting_frequency_input, training_goal)
-    evaluated_program, one_rms = evaluate_selected_program(selected, EXERCISES)
+    evaluated_program, _ = evaluate_selected_program(selected, EXERCISES)
 
     full_program = attach_weekly_prescriptions(
         evaluated_program,
         training_goal=training_goal,
+        rank=rank_input,
     )
-
-    initial_inputs_text = build_inputs_text_last_week(full_program, training_goal)
 
     num_weeks = infer_num_weeks(full_program)
     day_offsets = get_training_day_offsets(lifting_frequency_input)
@@ -573,7 +545,20 @@ def main():
             f"({lifting_frequency_input}) maps to {len(day_offsets)} calendar days."
         )
 
-    last_day_offset = day_offsets[-1]
+    lift_days_by_offset = dict(zip(day_offsets, full_program))
+    cardio_weeks = CARDIO_WEEKS[cardio_rank] if is_cardio else ()
+    if is_cardio and len(cardio_weeks) != num_weeks:
+        raise RuntimeError("Cardio and lifting schedules must have the same number of weeks.")
+
+    schedule_offsets = sorted((*day_offsets, *CARDIO_DAY_OFFSETS)) if is_cardio else day_offsets
+    day_titles = (
+        tuple(CARDIO_LIFT_TITLES[offset] for offset in day_offsets)
+        if is_cardio
+        else LIFT_DAY_TITLES[lifting_frequency_input]
+    )
+    lift_titles_by_offset = dict(zip(day_offsets, day_titles))
+    initial_inputs_text = build_inputs_text_last_week(full_program, day_titles)
+    last_day_offset = schedule_offsets[-1]
     end_date = next_monday + timedelta(weeks=num_weeks - 1, days=last_day_offset)
 
     maxes_list = build_maxes_list(full_program)
@@ -583,6 +568,8 @@ def main():
 
     initial_inputs_text_for_textarea = html_escape(initial_inputs_text)
     session_default_text_js = json.dumps(initial_inputs_text)
+    lift_storage_key_js = json.dumps(f"cardioLiftInputs:{rank_input}" if is_cardio else "liftInputs")
+    schedule_label = "Weekly Training Schedule" if is_cardio else "Lifting Program"
 
     html_content = f"""<!DOCTYPE html>
 <html>
@@ -908,8 +895,21 @@ def main():
 
     <section id="lifting-program">
       <details class="collapsible">
-        <summary class="summary-header">Lifting Program</summary>
+        <summary class="summary-header">{schedule_label}</summary>
         <div class="collapse-body">
+          <p>Sets shown are work sets. Use lighter warm-up sets before heavy lifts.</p>
+          <p>RIR is how many more clean reps you could do. Use the load as a starting estimate.
+             If a set is harder than the target RIR, lower the load for the next set.
+             If every set is comfortably above the target RIR, use the smallest available increase next time you do comparable sets.</p>
+          <p>Weeks 4 and 8 are lighter lifting weeks. Take extra rest between heavy sets when needed.</p>
+"""
+
+    if is_cardio:
+        html_content += f"""
+          <p><strong>Running level</strong> {cardio_rank.title()}</p>
+          <p>{CARDIO_SESSION_GUIDE}</p>
+          <p>{CARDIO_RECOVERY_GUIDE}</p>
+          <p>If Thursday leaves your legs tired, keep Friday's sets at about 3 RIR or more and drop a hinge set if needed.</p>
 """
 
     for week_index in range(num_weeks):
@@ -929,20 +929,33 @@ def main():
             <div class="week-section" style="--week-bg: {week_bg}; --week-border: {week_border};">
 """
 
-        for day_index, day in enumerate(full_program):
-            day_date = week_start + timedelta(days=day_offsets[day_index])
+        runs_by_offset = dict(zip(CARDIO_DAY_OFFSETS, cardio_weeks[week_index])) if is_cardio else {}
+        for day_number, offset in enumerate(schedule_offsets, start=1):
+            day_date = week_start + timedelta(days=offset)
+            day_heading = f"Day {day_number}: {day_date.strftime('%A, %m-%d-%y')}"
+            if offset in runs_by_offset:
+                html_content += f"""
+              <div class="day-card">
+                <div class="day-title">{day_heading} &middot; Cardio</div>
+                <p style="padding:0 12px;">{runs_by_offset[offset]}</p>
+              </div>
+"""
+                continue
+
+            day = lift_days_by_offset[offset]
+            day_heading += f" &middot; {lift_titles_by_offset[offset]}"
 
             html_content += f"""
               <div class="day-card">
-                <div class="day-title">Day {day_index + 1}: {day_date.strftime('%A, %m-%d-%y')}</div>
+                <div class="day-title">{day_heading}</div>
                 <div class="table-scroll">
                   <table class="lift-table">
                     <tr>
                       <th>Exercise</th>
-                      <th>Weight</th>
+                      <th>Load (lb)</th>
                       <th>Sets</th>
                       <th>Reps</th>
-                      <th>% 1RM</th>
+                      <th>% Est. 1RM</th>
                       <th>RIR</th>
                       <th>Rest</th>
                     </tr>
@@ -951,28 +964,17 @@ def main():
 
             for ex in day:
                 name = ex.get("name", ex.get("key", "<unknown>"))
-
-                try:
-                    week_block = ex["weeks"][week_index]
-                    weight_val = week_block["weight"]
-                    sets_val = week_block["sets"]
-                    reps_val = week_block["reps"]
-                    pct_val = week_block["pct_1rm"]
-                    pct_display = f"{round(pct_val * 100)}%"
-                    rir_display = get_rir_display(ex, training_goal, week_index)
-                    rest_display = get_rest_display(ex)
-                except (KeyError, IndexError):
-                    weight_val = sets_val = reps_val = pct_display = rir_display = rest_display = "-"
+                work = format_lift_week(ex, week_index)
 
                 html_content += f"""
                     <tr>
-                      <td>{name}</td>
-                      <td>{weight_val}</td>
-                      <td>{sets_val}</td>
-                      <td>{reps_val}</td>
-                      <td>{pct_display}</td>
-                      <td>{rir_display}</td>
-                      <td>{rest_display}</td>
+                      <td>{html_escape(name)}</td>
+                      <td>{work['weight']}</td>
+                      <td>{work['sets']}</td>
+                      <td>{work['reps']}</td>
+                      <td>{work['pct']}</td>
+                      <td>{work['rir']}</td>
+                      <td>{work['rest']}</td>
                     </tr>
 """
 
@@ -1016,10 +1018,11 @@ def main():
 
           <script>
             const sessionDefaultText = {session_default_text_js};
+            const liftStorageKey = {lift_storage_key_js};
 
             document.addEventListener('DOMContentLoaded', () => {{
               const box = document.getElementById('liftInputBox');
-              const saved = localStorage.getItem('liftInputs');
+              const saved = localStorage.getItem(liftStorageKey);
 
               if (saved && saved.trim().length > 0) {{
                 box.value = saved;
@@ -1030,12 +1033,12 @@ def main():
 
             function saveLocal() {{
               const box = document.getElementById('liftInputBox');
-              localStorage.setItem('liftInputs', box.value);
+              localStorage.setItem(liftStorageKey, box.value);
               alert('Saved to this browser.');
             }}
 
             function loadLocal() {{
-              const saved = localStorage.getItem('liftInputs');
+              const saved = localStorage.getItem(liftStorageKey);
 
               if (saved) {{
                 document.getElementById('liftInputBox').value = saved;
@@ -1060,14 +1063,17 @@ def main():
             <table>
               <tr>
                 <th>Exercise</th>
-                <th>1 Rep Max</th>
+                <th>Est. 1RM (lb)</th>
               </tr>
 """
+
+    if not maxes_list:
+        html_content += '<tr><td colspan="2">Enter recent sets when generating a plan to see estimated maxes here.</td></tr>'
 
     for exercise, max_weight in maxes_list:
         html_content += f"""
               <tr>
-                <td>{exercise}</td>
+                <td>{html_escape(exercise)}</td>
                 <td>{max_weight}</td>
               </tr>
 """
@@ -1098,10 +1104,14 @@ def main():
 </html>
 """
 
-    output_path = "/Users/gavin.schaeffer/Documents/GitHub/personal/health/programs/"
+    output_path = "/Users/gavin.schaeffer/workspace/personal/health/programs/"
     os.makedirs(output_path, exist_ok=True)
 
-    output_file = f"{name_input}_health_program_{next_monday.strftime('%Y-%m-%d')}_{end_date.strftime('%Y-%m-%d')}.html"
+    plan_suffix = f"_cardio_{rank_input}_{cardio_rank}" if is_cardio else ""
+    output_file = (
+        f"{name_input}_health_program{plan_suffix}_"
+        f"{next_monday.strftime('%Y-%m-%d')}_{end_date.strftime('%Y-%m-%d')}.html"
+    )
     full_file_path = os.path.join(output_path, output_file)
 
     with open(full_file_path, "w", encoding="utf-8") as file:

@@ -1,0 +1,2301 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Cardio Program</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto+Slab:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      width: 100%;
+      margin: 0;
+      padding: 16px;
+      line-height: 1.8;
+      font-size: 16px;
+      color: #2B2118;
+      background-color: #E4F1E9;
+      font-family: 'Roboto Slab', serif;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      text-align: center;
+      color: #205F34;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: 28px;
+      margin: 18px 0 20px;
+      line-height: 1.15;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      background: white;
+    }
+
+    th {
+      padding: 9px 5px;
+      background-color: #7B2D61;
+      color: #FFFFFF;
+      font-family: 'Oswald', sans-serif;
+      font-size: 13px;
+      font-weight: bold;
+      line-height: 1.15;
+      text-align: center;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    td {
+      border: 1px solid #ccc;
+      padding: 8px 5px;
+      background: white;
+      font-family: 'Roboto Slab', serif;
+      font-size: 13px;
+      line-height: 1.25;
+      text-align: center;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .page-shell {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 8px 0 16px;
+    }
+
+    .table-scroll {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .table-scroll table {
+      margin: 0;
+    }
+
+    .lift-table {
+      min-width: 520px;
+    }
+
+    .lift-table th:nth-child(1),
+    .lift-table td:nth-child(1) {
+      width: 32%;
+      text-align: left;
+    }
+
+    .lift-table th:nth-child(2),
+    .lift-table td:nth-child(2) {
+      width: 14%;
+    }
+
+    .lift-table th:nth-child(3),
+    .lift-table td:nth-child(3) {
+      width: 9%;
+    }
+
+    .lift-table th:nth-child(4),
+    .lift-table td:nth-child(4) {
+      width: 9%;
+    }
+
+    .lift-table th:nth-child(5),
+    .lift-table td:nth-child(5) {
+      width: 12%;
+    }
+
+    .lift-table th:nth-child(6),
+    .lift-table td:nth-child(6) {
+      width: 9%;
+    }
+
+    .lift-table th:nth-child(7),
+    .lift-table td:nth-child(7) {
+      width: 15%;
+    }
+
+
+    .week-section {
+      padding: 12px;
+      margin: 0;
+      border-radius: 10px;
+      border: 8px solid var(--week-border);
+      background-color: var(--week-bg);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+      overflow: hidden;
+    }
+
+    .day-card {
+      width: 100%;
+      max-width: 100%;
+      margin: 14px 0;
+      border: 6px solid #205F34;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.82);
+      overflow: hidden;
+    }
+
+    .day-title {
+      width: 100%;
+      padding: 10px 12px;
+      background: #205F34;
+      color: #FFFFFF;
+      font-family: 'Oswald', sans-serif;
+      font-size: 18px;
+      line-height: 1.2;
+      text-align: left;
+      letter-spacing: 0.5px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    details {
+      width: 100%;
+      max-width: 100%;
+      border-radius: 10px;
+      margin: 12px 0 18px;
+      background: #fff;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.10);
+      overflow: hidden;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary {
+      user-select: none;
+    }
+
+    .summary-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 14px;
+      margin: 0;
+      border: none;
+      background-color: #8B2469;
+      color: #FFFFFF;
+      font-family: 'Oswald', sans-serif;
+      font-size: 20px;
+      line-height: 1.2;
+      text-align: center;
+      text-transform: uppercase;
+      list-style: none;
+      cursor: pointer;
+    }
+
+    .week-summary {
+      display: flex;
+      align-items: center;
+      padding: 10px 12px;
+      border: none;
+      color: #fff;
+      font-family: 'Oswald', sans-serif;
+      font-size: 18px;
+      line-height: 1.2;
+      text-transform: uppercase;
+      list-style: none;
+      cursor: pointer;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .collapse-body {
+      padding: 12px;
+      overflow-x: hidden;
+    }
+
+    textarea {
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+
+    @media (max-width: 760px) {
+      body {
+        padding: 8px;
+        font-size: 14px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+
+      .collapse-body {
+        padding: 8px;
+      }
+
+      .week-section {
+        padding: 8px;
+        border-width: 5px;
+      }
+
+      .day-card {
+        border-width: 4px;
+      }
+
+      .day-title {
+        padding: 8px 10px;
+        font-size: 16px;
+      }
+
+      .summary-header {
+        font-size: 18px;
+      }
+
+      .week-summary {
+        font-size: 16px;
+      }
+
+      th {
+        padding: 7px 4px;
+        font-size: 12px;
+      }
+
+      td {
+        padding: 7px 4px;
+        font-size: 12px;
+      }
+
+      .lift-table {
+        min-width: 300px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page-shell">
+    <h1>The "Cardio" Program</h1>
+  <p style="text-align:center;margin-top:-12px;font-size:13px;opacity:0.75;">
+    Color harmony: pine_cranberry
+  </p>
+
+    <div class="button-row">
+      <button id="expandAllBtn" type="button">Expand all</button>
+      <button id="collapseAllBtn" type="button">Collapse all</button>
+    </div>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const expandAllBtn = document.getElementById('expandAllBtn');
+        const collapseAllBtn = document.getElementById('collapseAllBtn');
+
+        expandAllBtn.addEventListener('click', () => {
+          document.querySelectorAll('details').forEach(d => d.open = true);
+        });
+
+        collapseAllBtn.addEventListener('click', () => {
+          document.querySelectorAll('details').forEach(d => d.open = false);
+        });
+      });
+    </script>
+
+    <section id="lifting-program">
+      <details class="collapsible">
+        <summary class="summary-header">Weekly Training Schedule</summary>
+        <div class="collapse-body">
+          <p>Sets shown are work sets. Use lighter warm-up sets before heavy lifts.</p>
+          <p>RIR is how many more clean reps you could do. Use the load as a starting estimate.
+             If a set is harder than the target RIR, lower the load for the next set.
+             If every set is comfortably above the target RIR, use the smallest available increase next time you do comparable sets.</p>
+          <p>Weeks 4 and 8 are lighter lifting weeks. Take extra rest between heavy sets when needed.</p>
+
+          <p><strong>Running level</strong> Medium</p>
+          <p>On a treadmill or a flat outdoor route, start with a 5-minute walk. Keep the jog or run easy enough to speak in full sentences. If talking gets hard, take a short walk break and count it in the workout time. Start your cooldown walk when the main workout ends or when you reach 40 minutes or 3.25 miles, whichever comes first. Walk for up to 5 minutes. End the session at 45 minutes or 3.5 miles, whichever comes first. Count all walking and running toward both limits.</p>
+          <p>Walk on Thursday if your legs feel tired before Friday's leg session. Use Saturday and Sunday for rest or light walking. Repeat the current week if it felt taxing. After week 8, use the last week you completed comfortably for maintenance.</p>
+          <p>If Thursday leaves your legs tired, keep Friday's sets at about 3 RIR or more and drop a hinge set if needed.</p>
+
+          <details class="week-collapsible">
+            <summary class="week-summary" style="background-color:#6A7C6F; color:#FFFFFF;">
+              Week 1: 12-14-26 to 12-20-26
+            </summary>
+
+            <div class="week-section" style="--week-bg: #B7D6C1; --week-border: #6A7C6F;">
+
+              <div class="day-card">
+                <div class="day-title">Day 1: Monday, 12-14-26 &middot; Push</div>
+                <div class="table-scroll">
+                  <table class="lift-table">
+                    <tr>
+                      <th>Exercise</th>
+                      <th>Load (lb)</th>
+                      <th>Sets</th>
+                      <th>Reps</th>
+                      <th>% Est. 1RM</th>
+                      <th>RIR</th>
+                      <th>Rest</th>
+                    </tr>
+
+
+                    <tr>
+                      <td>Flat Press</td>
+                      <td>175</td>
+                      <td>2</td>
+                      <td>8</td>
+                      <td>69%</td>
+                      <td>4</td>
+                      <td>3 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Incline Press</td>
+                      <td>140</td>
+                      <td>2</td>
+                      <td>10</td>
+                      <td>68%</td>
+                      <td>4</td>
+                      <td>2 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Delt Raises</td>
+                      <td>17.5</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>60%</td>
+                      <td>4</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Tricep Pushdowns</td>
+                      <td>40</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>63%</td>
+                      <td>4</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                  </table>
+                </div>
+              </div>
+
+              <div class="day-card">
+                <div class="day-title">Day 2: Tuesday, 12-15-26 &middot; Cardio</div>
+                <p style="padding:0 12px;">Spend 18 min at an easy jog, with short walk breaks as needed.</p>
+              </div>
+
+              <div class="day-card">
+                <div class="day-title">Day 3: Wednesday, 12-16-26 &middot; Pull</div>
+                <div class="table-scroll">
+                  <table class="lift-table">
+                    <tr>
+                      <th>Exercise</th>
+                      <th>Load (lb)</th>
+                      <th>Sets</th>
+                      <th>Reps</th>
+                      <th>% Est. 1RM</th>
+                      <th>RIR</th>
+                      <th>Rest</th>
+                    </tr>
+
+
+                    <tr>
+                      <td>Pulldown</td>
+                      <td>160</td>
+                      <td>2</td>
+                      <td>8</td>
+                      <td>71%</td>
+                      <td>4</td>
+                      <td>3 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Incline Bench Chest-Supported Row</td>
+                      <td>50</td>
+                      <td>2</td>
+                      <td>10</td>
+                      <td>62%</td>
+                      <td>4</td>
+                      <td>2 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Rear Delt Fly</td>
+                      <td>12.5</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>57%</td>
+                      <td>4</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Bicep Curl</td>
+                      <td>20</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>60%</td>
+                      <td>4</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Back Extensions</td>
+                      <td>7.5</td>
+                      <td>1</td>
+                      <td>12</td>
+                      <td>51%</td>
+                      <td>4</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                  </table>
+                </div>
+              </div>
+
+              <div class="day-card">
+                <div class="day-title">Day 4: Thursday, 12-17-26 &middot; Cardio</div>
+                <p style="padding:0 12px;">Spend 12 min at an easy jog, with short walk breaks as needed.</p>
+              </div>
+
+              <div class="day-card">
+                <div class="day-title">Day 5: Friday, 12-18-26 &middot; Legs</div>
+                <div class="table-scroll">
+                  <table class="lift-table">
+                    <tr>
+                      <th>Exercise</th>
+                      <th>Load (lb)</th>
+                      <th>Sets</th>
+                      <th>Reps</th>
+                      <th>% Est. 1RM</th>
+                      <th>RIR</th>
+                      <th>Rest</th>
+                    </tr>
+
+
+                    <tr>
+                      <td>Leg Press</td>
+                      <td>155</td>
+                      <td>2</td>
+                      <td>8</td>
+                      <td>70%</td>
+                      <td>4</td>
+                      <td>3 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>RDL</td>
+                      <td>110</td>
+                      <td>2</td>
+                      <td>10</td>
+                      <td>66%</td>
+                      <td>4</td>
+                      <td>2 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Leg Extension</td>
+                      <td>75</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>64%</td>
+                      <td>4</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Hamstring Curl</td>
+                      <td>67.5</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>63%</td>
+                      <td>4</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Calf Raises</td>
+                      <td>85</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>64%</td>
+                      <td>4</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                  </table>
+                </div>
+              </div>
+
+            </div>
+          </details>
+
+          <details class="week-collapsible">
+            <summary class="week-summary" style="background-color:#83747E; color:#FFFFFF;">
+              Week 2: 12-21-26 to 12-27-26
+            </summary>
+
+            <div class="week-section" style="--week-bg: #E3C9DA; --week-border: #83747E;">
+
+              <div class="day-card">
+                <div class="day-title">Day 1: Monday, 12-21-26 &middot; Push</div>
+                <div class="table-scroll">
+                  <table class="lift-table">
+                    <tr>
+                      <th>Exercise</th>
+                      <th>Load (lb)</th>
+                      <th>Sets</th>
+                      <th>Reps</th>
+                      <th>% Est. 1RM</th>
+                      <th>RIR</th>
+                      <th>Rest</th>
+                    </tr>
+
+
+                    <tr>
+                      <td>Flat Press</td>
+                      <td>175</td>
+                      <td>2</td>
+                      <td>8</td>
+                      <td>69%</td>
+                      <td>4</td>
+                      <td>3 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Incline Press</td>
+                      <td>140</td>
+                      <td>2</td>
+                      <td>10</td>
+                      <td>68%</td>
+                      <td>4</td>
+                      <td>2 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Delt Raises</td>
+                      <td>17.5</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>60%</td>
+                      <td>4</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Tricep Pushdowns</td>
+                      <td>40</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>63%</td>
+                      <td>4</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                  </table>
+                </div>
+              </div>
+
+              <div class="day-card">
+                <div class="day-title">Day 2: Tuesday, 12-22-26 &middot; Cardio</div>
+                <p style="padding:0 12px;">Spend 20 min at an easy jog, with short walk breaks as needed.</p>
+              </div>
+
+              <div class="day-card">
+                <div class="day-title">Day 3: Wednesday, 12-23-26 &middot; Pull</div>
+                <div class="table-scroll">
+                  <table class="lift-table">
+                    <tr>
+                      <th>Exercise</th>
+                      <th>Load (lb)</th>
+                      <th>Sets</th>
+                      <th>Reps</th>
+                      <th>% Est. 1RM</th>
+                      <th>RIR</th>
+                      <th>Rest</th>
+                    </tr>
+
+
+                    <tr>
+                      <td>Pulldown</td>
+                      <td>160</td>
+                      <td>2</td>
+                      <td>8</td>
+                      <td>71%</td>
+                      <td>4</td>
+                      <td>3 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Incline Bench Chest-Supported Row</td>
+                      <td>50</td>
+                      <td>2</td>
+                      <td>10</td>
+                      <td>62%</td>
+                      <td>4</td>
+                      <td>2 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Rear Delt Fly</td>
+                      <td>12.5</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>57%</td>
+                      <td>4</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Bicep Curl</td>
+                      <td>20</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>60%</td>
+                      <td>4</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Back Extensions</td>
+                      <td>7.5</td>
+                      <td>1</td>
+                      <td>12</td>
+                      <td>51%</td>
+                      <td>4</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                  </table>
+                </div>
+              </div>
+
+              <div class="day-card">
+                <div class="day-title">Day 4: Thursday, 12-24-26 &middot; Cardio</div>
+                <p style="padding:0 12px;">Spend 14 min at an easy jog, with short walk breaks as needed.</p>
+              </div>
+
+              <div class="day-card">
+                <div class="day-title">Day 5: Friday, 12-25-26 &middot; Legs</div>
+                <div class="table-scroll">
+                  <table class="lift-table">
+                    <tr>
+                      <th>Exercise</th>
+                      <th>Load (lb)</th>
+                      <th>Sets</th>
+                      <th>Reps</th>
+                      <th>% Est. 1RM</th>
+                      <th>RIR</th>
+                      <th>Rest</th>
+                    </tr>
+
+
+                    <tr>
+                      <td>Leg Press</td>
+                      <td>155</td>
+                      <td>2</td>
+                      <td>8</td>
+                      <td>70%</td>
+                      <td>4</td>
+                      <td>3 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>RDL</td>
+                      <td>110</td>
+                      <td>2</td>
+                      <td>10</td>
+                      <td>66%</td>
+                      <td>4</td>
+                      <td>2 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Leg Extension</td>
+                      <td>75</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>64%</td>
+                      <td>4</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Hamstring Curl</td>
+                      <td>67.5</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>63%</td>
+                      <td>4</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Calf Raises</td>
+                      <td>85</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>64%</td>
+                      <td>4</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                  </table>
+                </div>
+              </div>
+
+            </div>
+          </details>
+
+          <details class="week-collapsible">
+            <summary class="week-summary" style="background-color:#7F8A83; color:#FFFFFF;">
+              Week 3: 12-28-26 to 01-03-27
+            </summary>
+
+            <div class="week-section" style="--week-bg: #DCEEE2; --week-border: #7F8A83;">
+
+              <div class="day-card">
+                <div class="day-title">Day 1: Monday, 12-28-26 &middot; Push</div>
+                <div class="table-scroll">
+                  <table class="lift-table">
+                    <tr>
+                      <th>Exercise</th>
+                      <th>Load (lb)</th>
+                      <th>Sets</th>
+                      <th>Reps</th>
+                      <th>% Est. 1RM</th>
+                      <th>RIR</th>
+                      <th>Rest</th>
+                    </tr>
+
+
+                    <tr>
+                      <td>Flat Press</td>
+                      <td>180</td>
+                      <td>2</td>
+                      <td>8</td>
+                      <td>71%</td>
+                      <td>3</td>
+                      <td>3 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Incline Press</td>
+                      <td>140</td>
+                      <td>2</td>
+                      <td>10</td>
+                      <td>68%</td>
+                      <td>4</td>
+                      <td>2 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Delt Raises</td>
+                      <td>17.5</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>60%</td>
+                      <td>3</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Tricep Pushdowns</td>
+                      <td>40</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>63%</td>
+                      <td>3</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                  </table>
+                </div>
+              </div>
+
+              <div class="day-card">
+                <div class="day-title">Day 2: Tuesday, 12-29-26 &middot; Cardio</div>
+                <p style="padding:0 12px;">Spend 22 min at an easy jog, with short walk breaks as needed.</p>
+              </div>
+
+              <div class="day-card">
+                <div class="day-title">Day 3: Wednesday, 12-30-26 &middot; Pull</div>
+                <div class="table-scroll">
+                  <table class="lift-table">
+                    <tr>
+                      <th>Exercise</th>
+                      <th>Load (lb)</th>
+                      <th>Sets</th>
+                      <th>Reps</th>
+                      <th>% Est. 1RM</th>
+                      <th>RIR</th>
+                      <th>Rest</th>
+                    </tr>
+
+
+                    <tr>
+                      <td>Pulldown</td>
+                      <td>165</td>
+                      <td>2</td>
+                      <td>8</td>
+                      <td>73%</td>
+                      <td>3</td>
+                      <td>3 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Incline Bench Chest-Supported Row</td>
+                      <td>50</td>
+                      <td>2</td>
+                      <td>10</td>
+                      <td>62%</td>
+                      <td>4</td>
+                      <td>2 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Rear Delt Fly</td>
+                      <td>12.5</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>57%</td>
+                      <td>3</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Bicep Curl</td>
+                      <td>20</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>60%</td>
+                      <td>3</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Back Extensions</td>
+                      <td>7.5</td>
+                      <td>1</td>
+                      <td>12</td>
+                      <td>51%</td>
+                      <td>3</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                  </table>
+                </div>
+              </div>
+
+              <div class="day-card">
+                <div class="day-title">Day 4: Thursday, 12-31-26 &middot; Cardio</div>
+                <p style="padding:0 12px;">Spend 15 min at an easy jog, with short walk breaks as needed.</p>
+              </div>
+
+              <div class="day-card">
+                <div class="day-title">Day 5: Friday, 01-01-27 &middot; Legs</div>
+                <div class="table-scroll">
+                  <table class="lift-table">
+                    <tr>
+                      <th>Exercise</th>
+                      <th>Load (lb)</th>
+                      <th>Sets</th>
+                      <th>Reps</th>
+                      <th>% Est. 1RM</th>
+                      <th>RIR</th>
+                      <th>Rest</th>
+                    </tr>
+
+
+                    <tr>
+                      <td>Leg Press</td>
+                      <td>160</td>
+                      <td>2</td>
+                      <td>8</td>
+                      <td>72%</td>
+                      <td>3</td>
+                      <td>3 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>RDL</td>
+                      <td>110</td>
+                      <td>2</td>
+                      <td>10</td>
+                      <td>66%</td>
+                      <td>4</td>
+                      <td>2 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Leg Extension</td>
+                      <td>77.5</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>66%</td>
+                      <td>3</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Hamstring Curl</td>
+                      <td>70</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>66%</td>
+                      <td>3</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Calf Raises</td>
+                      <td>87.5</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>66%</td>
+                      <td>3</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                  </table>
+                </div>
+              </div>
+
+            </div>
+          </details>
+
+          <details class="week-collapsible">
+            <summary class="week-summary" style="background-color:#826C7B; color:#FFFFFF;">
+              Week 4: 01-04-27 to 01-10-27
+            </summary>
+
+            <div class="week-section" style="--week-bg: #E1BBD5; --week-border: #826C7B;">
+
+              <div class="day-card">
+                <div class="day-title">Day 1: Monday, 01-04-27 &middot; Push</div>
+                <div class="table-scroll">
+                  <table class="lift-table">
+                    <tr>
+                      <th>Exercise</th>
+                      <th>Load (lb)</th>
+                      <th>Sets</th>
+                      <th>Reps</th>
+                      <th>% Est. 1RM</th>
+                      <th>RIR</th>
+                      <th>Rest</th>
+                    </tr>
+
+
+                    <tr>
+                      <td>Flat Press</td>
+                      <td>175</td>
+                      <td>2</td>
+                      <td>8</td>
+                      <td>69%</td>
+                      <td>5</td>
+                      <td>3 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Incline Press</td>
+                      <td>135</td>
+                      <td>1</td>
+                      <td>10</td>
+                      <td>65%</td>
+                      <td>5</td>
+                      <td>2 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Delt Raises</td>
+                      <td>17.5</td>
+                      <td>1</td>
+                      <td>12</td>
+                      <td>60%</td>
+                      <td>5</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Tricep Pushdowns</td>
+                      <td>40</td>
+                      <td>1</td>
+                      <td>12</td>
+                      <td>63%</td>
+                      <td>5</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                  </table>
+                </div>
+              </div>
+
+              <div class="day-card">
+                <div class="day-title">Day 2: Tuesday, 01-05-27 &middot; Cardio</div>
+                <p style="padding:0 12px;">Spend 18 min at an easy jog, with short walk breaks as needed.</p>
+              </div>
+
+              <div class="day-card">
+                <div class="day-title">Day 3: Wednesday, 01-06-27 &middot; Pull</div>
+                <div class="table-scroll">
+                  <table class="lift-table">
+                    <tr>
+                      <th>Exercise</th>
+                      <th>Load (lb)</th>
+                      <th>Sets</th>
+                      <th>Reps</th>
+                      <th>% Est. 1RM</th>
+                      <th>RIR</th>
+                      <th>Rest</th>
+                    </tr>
+
+
+                    <tr>
+                      <td>Pulldown</td>
+                      <td>155</td>
+                      <td>2</td>
+                      <td>8</td>
+                      <td>68%</td>
+                      <td>5</td>
+                      <td>3 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Incline Bench Chest-Supported Row</td>
+                      <td>50</td>
+                      <td>1</td>
+                      <td>10</td>
+                      <td>62%</td>
+                      <td>5</td>
+                      <td>2 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Rear Delt Fly</td>
+                      <td>12.5</td>
+                      <td>1</td>
+                      <td>12</td>
+                      <td>57%</td>
+                      <td>5</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Bicep Curl</td>
+                      <td>20</td>
+                      <td>1</td>
+                      <td>12</td>
+                      <td>60%</td>
+                      <td>5</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Back Extensions</td>
+                      <td>7.5</td>
+                      <td>1</td>
+                      <td>12</td>
+                      <td>51%</td>
+                      <td>5</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                  </table>
+                </div>
+              </div>
+
+              <div class="day-card">
+                <div class="day-title">Day 4: Thursday, 01-07-27 &middot; Cardio</div>
+                <p style="padding:0 12px;">Spend 12 min at an easy jog, with short walk breaks as needed.</p>
+              </div>
+
+              <div class="day-card">
+                <div class="day-title">Day 5: Friday, 01-08-27 &middot; Legs</div>
+                <div class="table-scroll">
+                  <table class="lift-table">
+                    <tr>
+                      <th>Exercise</th>
+                      <th>Load (lb)</th>
+                      <th>Sets</th>
+                      <th>Reps</th>
+                      <th>% Est. 1RM</th>
+                      <th>RIR</th>
+                      <th>Rest</th>
+                    </tr>
+
+
+                    <tr>
+                      <td>Leg Press</td>
+                      <td>155</td>
+                      <td>2</td>
+                      <td>8</td>
+                      <td>70%</td>
+                      <td>5</td>
+                      <td>3 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>RDL</td>
+                      <td>110</td>
+                      <td>1</td>
+                      <td>10</td>
+                      <td>66%</td>
+                      <td>5</td>
+                      <td>2 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Leg Extension</td>
+                      <td>72.5</td>
+                      <td>1</td>
+                      <td>12</td>
+                      <td>62%</td>
+                      <td>5</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Hamstring Curl</td>
+                      <td>67.5</td>
+                      <td>1</td>
+                      <td>12</td>
+                      <td>63%</td>
+                      <td>5</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Calf Raises</td>
+                      <td>82.5</td>
+                      <td>1</td>
+                      <td>12</td>
+                      <td>62%</td>
+                      <td>5</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                  </table>
+                </div>
+              </div>
+
+            </div>
+          </details>
+
+          <details class="week-collapsible">
+            <summary class="week-summary" style="background-color:#78887D; color:#FFFFFF;">
+              Week 5: 01-11-27 to 01-17-27
+            </summary>
+
+            <div class="week-section" style="--week-bg: #CFECD8; --week-border: #78887D;">
+
+              <div class="day-card">
+                <div class="day-title">Day 1: Monday, 01-11-27 &middot; Push</div>
+                <div class="table-scroll">
+                  <table class="lift-table">
+                    <tr>
+                      <th>Exercise</th>
+                      <th>Load (lb)</th>
+                      <th>Sets</th>
+                      <th>Reps</th>
+                      <th>% Est. 1RM</th>
+                      <th>RIR</th>
+                      <th>Rest</th>
+                    </tr>
+
+
+                    <tr>
+                      <td>Flat Press</td>
+                      <td>175</td>
+                      <td>2</td>
+                      <td>8</td>
+                      <td>69%</td>
+                      <td>4</td>
+                      <td>3 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Incline Press</td>
+                      <td>140</td>
+                      <td>2</td>
+                      <td>10</td>
+                      <td>68%</td>
+                      <td>4</td>
+                      <td>2 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Delt Raises</td>
+                      <td>17.5</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>60%</td>
+                      <td>4</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Tricep Pushdowns</td>
+                      <td>40</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>63%</td>
+                      <td>4</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                  </table>
+                </div>
+              </div>
+
+              <div class="day-card">
+                <div class="day-title">Day 2: Tuesday, 01-12-27 &middot; Cardio</div>
+                <p style="padding:0 12px;">Spend 24 min at an easy jog, with short walk breaks as needed.</p>
+              </div>
+
+              <div class="day-card">
+                <div class="day-title">Day 3: Wednesday, 01-13-27 &middot; Pull</div>
+                <div class="table-scroll">
+                  <table class="lift-table">
+                    <tr>
+                      <th>Exercise</th>
+                      <th>Load (lb)</th>
+                      <th>Sets</th>
+                      <th>Reps</th>
+                      <th>% Est. 1RM</th>
+                      <th>RIR</th>
+                      <th>Rest</th>
+                    </tr>
+
+
+                    <tr>
+                      <td>Pulldown</td>
+                      <td>160</td>
+                      <td>2</td>
+                      <td>8</td>
+                      <td>71%</td>
+                      <td>4</td>
+                      <td>3 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Incline Bench Chest-Supported Row</td>
+                      <td>50</td>
+                      <td>2</td>
+                      <td>10</td>
+                      <td>62%</td>
+                      <td>4</td>
+                      <td>2 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Rear Delt Fly</td>
+                      <td>12.5</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>57%</td>
+                      <td>4</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Bicep Curl</td>
+                      <td>20</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>60%</td>
+                      <td>4</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Back Extensions</td>
+                      <td>7.5</td>
+                      <td>1</td>
+                      <td>12</td>
+                      <td>51%</td>
+                      <td>4</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                  </table>
+                </div>
+              </div>
+
+              <div class="day-card">
+                <div class="day-title">Day 4: Thursday, 01-14-27 &middot; Cardio</div>
+                <p style="padding:0 12px;">Spend 16 min at an easy jog, with short walk breaks as needed.</p>
+              </div>
+
+              <div class="day-card">
+                <div class="day-title">Day 5: Friday, 01-15-27 &middot; Legs</div>
+                <div class="table-scroll">
+                  <table class="lift-table">
+                    <tr>
+                      <th>Exercise</th>
+                      <th>Load (lb)</th>
+                      <th>Sets</th>
+                      <th>Reps</th>
+                      <th>% Est. 1RM</th>
+                      <th>RIR</th>
+                      <th>Rest</th>
+                    </tr>
+
+
+                    <tr>
+                      <td>Leg Press</td>
+                      <td>155</td>
+                      <td>2</td>
+                      <td>8</td>
+                      <td>70%</td>
+                      <td>4</td>
+                      <td>3 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>RDL</td>
+                      <td>110</td>
+                      <td>2</td>
+                      <td>10</td>
+                      <td>66%</td>
+                      <td>4</td>
+                      <td>2 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Leg Extension</td>
+                      <td>75</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>64%</td>
+                      <td>4</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Hamstring Curl</td>
+                      <td>67.5</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>63%</td>
+                      <td>4</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Calf Raises</td>
+                      <td>85</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>64%</td>
+                      <td>4</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                  </table>
+                </div>
+              </div>
+
+            </div>
+          </details>
+
+          <details class="week-collapsible">
+            <summary class="week-summary" style="background-color:#7C6A76; color:#FFFFFF;">
+              Week 6: 01-18-27 to 01-24-27
+            </summary>
+
+            <div class="week-section" style="--week-bg: #D6B7CC; --week-border: #7C6A76;">
+
+              <div class="day-card">
+                <div class="day-title">Day 1: Monday, 01-18-27 &middot; Push</div>
+                <div class="table-scroll">
+                  <table class="lift-table">
+                    <tr>
+                      <th>Exercise</th>
+                      <th>Load (lb)</th>
+                      <th>Sets</th>
+                      <th>Reps</th>
+                      <th>% Est. 1RM</th>
+                      <th>RIR</th>
+                      <th>Rest</th>
+                    </tr>
+
+
+                    <tr>
+                      <td>Flat Press</td>
+                      <td>175</td>
+                      <td>2</td>
+                      <td>8</td>
+                      <td>69%</td>
+                      <td>4</td>
+                      <td>3 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Incline Press</td>
+                      <td>140</td>
+                      <td>2</td>
+                      <td>10</td>
+                      <td>68%</td>
+                      <td>4</td>
+                      <td>2 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Delt Raises</td>
+                      <td>17.5</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>60%</td>
+                      <td>4</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Tricep Pushdowns</td>
+                      <td>40</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>63%</td>
+                      <td>4</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                  </table>
+                </div>
+              </div>
+
+              <div class="day-card">
+                <div class="day-title">Day 2: Tuesday, 01-19-27 &middot; Cardio</div>
+                <p style="padding:0 12px;">Spend 26 min at an easy jog, with short walk breaks as needed.</p>
+              </div>
+
+              <div class="day-card">
+                <div class="day-title">Day 3: Wednesday, 01-20-27 &middot; Pull</div>
+                <div class="table-scroll">
+                  <table class="lift-table">
+                    <tr>
+                      <th>Exercise</th>
+                      <th>Load (lb)</th>
+                      <th>Sets</th>
+                      <th>Reps</th>
+                      <th>% Est. 1RM</th>
+                      <th>RIR</th>
+                      <th>Rest</th>
+                    </tr>
+
+
+                    <tr>
+                      <td>Pulldown</td>
+                      <td>160</td>
+                      <td>2</td>
+                      <td>8</td>
+                      <td>71%</td>
+                      <td>4</td>
+                      <td>3 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Incline Bench Chest-Supported Row</td>
+                      <td>50</td>
+                      <td>2</td>
+                      <td>10</td>
+                      <td>62%</td>
+                      <td>4</td>
+                      <td>2 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Rear Delt Fly</td>
+                      <td>12.5</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>57%</td>
+                      <td>4</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Bicep Curl</td>
+                      <td>20</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>60%</td>
+                      <td>4</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Back Extensions</td>
+                      <td>7.5</td>
+                      <td>1</td>
+                      <td>12</td>
+                      <td>51%</td>
+                      <td>4</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                  </table>
+                </div>
+              </div>
+
+              <div class="day-card">
+                <div class="day-title">Day 4: Thursday, 01-21-27 &middot; Cardio</div>
+                <p style="padding:0 12px;">Spend 17 min at an easy jog, with short walk breaks as needed.</p>
+              </div>
+
+              <div class="day-card">
+                <div class="day-title">Day 5: Friday, 01-22-27 &middot; Legs</div>
+                <div class="table-scroll">
+                  <table class="lift-table">
+                    <tr>
+                      <th>Exercise</th>
+                      <th>Load (lb)</th>
+                      <th>Sets</th>
+                      <th>Reps</th>
+                      <th>% Est. 1RM</th>
+                      <th>RIR</th>
+                      <th>Rest</th>
+                    </tr>
+
+
+                    <tr>
+                      <td>Leg Press</td>
+                      <td>155</td>
+                      <td>2</td>
+                      <td>8</td>
+                      <td>70%</td>
+                      <td>4</td>
+                      <td>3 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>RDL</td>
+                      <td>110</td>
+                      <td>2</td>
+                      <td>10</td>
+                      <td>66%</td>
+                      <td>4</td>
+                      <td>2 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Leg Extension</td>
+                      <td>75</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>64%</td>
+                      <td>4</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Hamstring Curl</td>
+                      <td>67.5</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>63%</td>
+                      <td>4</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Calf Raises</td>
+                      <td>85</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>64%</td>
+                      <td>4</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                  </table>
+                </div>
+              </div>
+
+            </div>
+          </details>
+
+          <details class="week-collapsible">
+            <summary class="week-summary" style="background-color:#748379; color:#FFFFFF;">
+              Week 7: 01-25-27 to 01-31-27
+            </summary>
+
+            <div class="week-section" style="--week-bg: #C9E3D1; --week-border: #748379;">
+
+              <div class="day-card">
+                <div class="day-title">Day 1: Monday, 01-25-27 &middot; Push</div>
+                <div class="table-scroll">
+                  <table class="lift-table">
+                    <tr>
+                      <th>Exercise</th>
+                      <th>Load (lb)</th>
+                      <th>Sets</th>
+                      <th>Reps</th>
+                      <th>% Est. 1RM</th>
+                      <th>RIR</th>
+                      <th>Rest</th>
+                    </tr>
+
+
+                    <tr>
+                      <td>Flat Press</td>
+                      <td>180</td>
+                      <td>2</td>
+                      <td>8</td>
+                      <td>71%</td>
+                      <td>3</td>
+                      <td>3 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Incline Press</td>
+                      <td>140</td>
+                      <td>2</td>
+                      <td>10</td>
+                      <td>68%</td>
+                      <td>4</td>
+                      <td>2 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Delt Raises</td>
+                      <td>17.5</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>60%</td>
+                      <td>3</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Tricep Pushdowns</td>
+                      <td>40</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>63%</td>
+                      <td>3</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                  </table>
+                </div>
+              </div>
+
+              <div class="day-card">
+                <div class="day-title">Day 2: Tuesday, 01-26-27 &middot; Cardio</div>
+                <p style="padding:0 12px;">Spend 28 min at an easy jog, with short walk breaks as needed.</p>
+              </div>
+
+              <div class="day-card">
+                <div class="day-title">Day 3: Wednesday, 01-27-27 &middot; Pull</div>
+                <div class="table-scroll">
+                  <table class="lift-table">
+                    <tr>
+                      <th>Exercise</th>
+                      <th>Load (lb)</th>
+                      <th>Sets</th>
+                      <th>Reps</th>
+                      <th>% Est. 1RM</th>
+                      <th>RIR</th>
+                      <th>Rest</th>
+                    </tr>
+
+
+                    <tr>
+                      <td>Pulldown</td>
+                      <td>165</td>
+                      <td>2</td>
+                      <td>8</td>
+                      <td>73%</td>
+                      <td>3</td>
+                      <td>3 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Incline Bench Chest-Supported Row</td>
+                      <td>50</td>
+                      <td>2</td>
+                      <td>10</td>
+                      <td>62%</td>
+                      <td>4</td>
+                      <td>2 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Rear Delt Fly</td>
+                      <td>12.5</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>57%</td>
+                      <td>3</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Bicep Curl</td>
+                      <td>20</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>60%</td>
+                      <td>3</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Back Extensions</td>
+                      <td>7.5</td>
+                      <td>1</td>
+                      <td>12</td>
+                      <td>51%</td>
+                      <td>3</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                  </table>
+                </div>
+              </div>
+
+              <div class="day-card">
+                <div class="day-title">Day 4: Thursday, 01-28-27 &middot; Cardio</div>
+                <p style="padding:0 12px;">Spend 18 min at an easy jog, with short walk breaks as needed.</p>
+              </div>
+
+              <div class="day-card">
+                <div class="day-title">Day 5: Friday, 01-29-27 &middot; Legs</div>
+                <div class="table-scroll">
+                  <table class="lift-table">
+                    <tr>
+                      <th>Exercise</th>
+                      <th>Load (lb)</th>
+                      <th>Sets</th>
+                      <th>Reps</th>
+                      <th>% Est. 1RM</th>
+                      <th>RIR</th>
+                      <th>Rest</th>
+                    </tr>
+
+
+                    <tr>
+                      <td>Leg Press</td>
+                      <td>160</td>
+                      <td>2</td>
+                      <td>8</td>
+                      <td>72%</td>
+                      <td>3</td>
+                      <td>3 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>RDL</td>
+                      <td>110</td>
+                      <td>2</td>
+                      <td>10</td>
+                      <td>66%</td>
+                      <td>4</td>
+                      <td>2 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Leg Extension</td>
+                      <td>77.5</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>66%</td>
+                      <td>3</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Hamstring Curl</td>
+                      <td>70</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>66%</td>
+                      <td>3</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Calf Raises</td>
+                      <td>87.5</td>
+                      <td>2</td>
+                      <td>12</td>
+                      <td>66%</td>
+                      <td>3</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                  </table>
+                </div>
+              </div>
+
+            </div>
+          </details>
+
+          <details class="week-collapsible">
+            <summary class="week-summary" style="background-color:#8A7F86; color:#FFFFFF;">
+              Week 8: 02-01-27 to 02-07-27
+            </summary>
+
+            <div class="week-section" style="--week-bg: #EEDCE8; --week-border: #8A7F86;">
+
+              <div class="day-card">
+                <div class="day-title">Day 1: Monday, 02-01-27 &middot; Push</div>
+                <div class="table-scroll">
+                  <table class="lift-table">
+                    <tr>
+                      <th>Exercise</th>
+                      <th>Load (lb)</th>
+                      <th>Sets</th>
+                      <th>Reps</th>
+                      <th>% Est. 1RM</th>
+                      <th>RIR</th>
+                      <th>Rest</th>
+                    </tr>
+
+
+                    <tr>
+                      <td>Flat Press</td>
+                      <td>175</td>
+                      <td>2</td>
+                      <td>8</td>
+                      <td>69%</td>
+                      <td>5</td>
+                      <td>3 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Incline Press</td>
+                      <td>135</td>
+                      <td>1</td>
+                      <td>10</td>
+                      <td>65%</td>
+                      <td>5</td>
+                      <td>2 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Delt Raises</td>
+                      <td>17.5</td>
+                      <td>1</td>
+                      <td>12</td>
+                      <td>60%</td>
+                      <td>5</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Tricep Pushdowns</td>
+                      <td>40</td>
+                      <td>1</td>
+                      <td>12</td>
+                      <td>63%</td>
+                      <td>5</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                  </table>
+                </div>
+              </div>
+
+              <div class="day-card">
+                <div class="day-title">Day 2: Tuesday, 02-02-27 &middot; Cardio</div>
+                <p style="padding:0 12px;">Spend 30 min at an easy jog, with short walk breaks as needed.</p>
+              </div>
+
+              <div class="day-card">
+                <div class="day-title">Day 3: Wednesday, 02-03-27 &middot; Pull</div>
+                <div class="table-scroll">
+                  <table class="lift-table">
+                    <tr>
+                      <th>Exercise</th>
+                      <th>Load (lb)</th>
+                      <th>Sets</th>
+                      <th>Reps</th>
+                      <th>% Est. 1RM</th>
+                      <th>RIR</th>
+                      <th>Rest</th>
+                    </tr>
+
+
+                    <tr>
+                      <td>Pulldown</td>
+                      <td>155</td>
+                      <td>2</td>
+                      <td>8</td>
+                      <td>68%</td>
+                      <td>5</td>
+                      <td>3 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Incline Bench Chest-Supported Row</td>
+                      <td>50</td>
+                      <td>1</td>
+                      <td>10</td>
+                      <td>62%</td>
+                      <td>5</td>
+                      <td>2 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Rear Delt Fly</td>
+                      <td>12.5</td>
+                      <td>1</td>
+                      <td>12</td>
+                      <td>57%</td>
+                      <td>5</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Bicep Curl</td>
+                      <td>20</td>
+                      <td>1</td>
+                      <td>12</td>
+                      <td>60%</td>
+                      <td>5</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Back Extensions</td>
+                      <td>7.5</td>
+                      <td>1</td>
+                      <td>12</td>
+                      <td>51%</td>
+                      <td>5</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                  </table>
+                </div>
+              </div>
+
+              <div class="day-card">
+                <div class="day-title">Day 4: Thursday, 02-04-27 &middot; Cardio</div>
+                <p style="padding:0 12px;">Spend 19 min at an easy jog, with short walk breaks as needed.</p>
+              </div>
+
+              <div class="day-card">
+                <div class="day-title">Day 5: Friday, 02-05-27 &middot; Legs</div>
+                <div class="table-scroll">
+                  <table class="lift-table">
+                    <tr>
+                      <th>Exercise</th>
+                      <th>Load (lb)</th>
+                      <th>Sets</th>
+                      <th>Reps</th>
+                      <th>% Est. 1RM</th>
+                      <th>RIR</th>
+                      <th>Rest</th>
+                    </tr>
+
+
+                    <tr>
+                      <td>Leg Press</td>
+                      <td>155</td>
+                      <td>2</td>
+                      <td>8</td>
+                      <td>70%</td>
+                      <td>5</td>
+                      <td>3 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>RDL</td>
+                      <td>110</td>
+                      <td>1</td>
+                      <td>10</td>
+                      <td>66%</td>
+                      <td>5</td>
+                      <td>2 min</td>
+                    </tr>
+
+                    <tr>
+                      <td>Leg Extension</td>
+                      <td>72.5</td>
+                      <td>1</td>
+                      <td>12</td>
+                      <td>62%</td>
+                      <td>5</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Hamstring Curl</td>
+                      <td>67.5</td>
+                      <td>1</td>
+                      <td>12</td>
+                      <td>63%</td>
+                      <td>5</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                    <tr>
+                      <td>Calf Raises</td>
+                      <td>82.5</td>
+                      <td>1</td>
+                      <td>12</td>
+                      <td>62%</td>
+                      <td>5</td>
+                      <td>90 sec</td>
+                    </tr>
+
+                  </table>
+                </div>
+              </div>
+
+            </div>
+          </details>
+
+        </div>
+      </details>
+    </section>
+
+    <section id="user-lift-inputs">
+      <details class="collapsible">
+        <summary class="summary-header">Your Lift Inputs (Editable)</summary>
+        <div class="collapse-body">
+          <div class="day-card">
+            <div class="day-title">Edit / Save Your Inputs</div>
+            <div style="padding:12px;">
+              <textarea id="liftInputBox" style="height:260px;font-family:monospace;font-size:14px;white-space:pre;">=== Week 8 Inputs Snapshot ===
+Generated on: 2026-12-12 09:02:07
+
+Push
+- Flat Press | Est. 1RM: 253 lb | 2 sets x 8 | Load (lb): 175 | RIR: 5 | Rest: 3 min
+- Incline Press | Est. 1RM: 207 lb | 1 sets x 10 | Load (lb): 135 | RIR: 5 | Rest: 2 min
+- Delt Raises | Est. 1RM: 29 lb | 1 sets x 12 | Load (lb): 17.5 | RIR: 5 | Rest: 90 sec
+- Tricep Pushdowns | Est. 1RM: 63 lb | 1 sets x 12 | Load (lb): 40 | RIR: 5 | Rest: 90 sec
+
+Pull
+- Pulldown | Est. 1RM: 227 lb | 2 sets x 8 | Load (lb): 155 | RIR: 5 | Rest: 3 min
+- Incline Bench Chest-Supported Row | Est. 1RM: 80 lb | 1 sets x 10 | Load (lb): 50 | RIR: 5 | Rest: 2 min
+- Rear Delt Fly | Est. 1RM: 22 lb | 1 sets x 12 | Load (lb): 12.5 | RIR: 5 | Rest: 90 sec
+- Bicep Curl | Est. 1RM: 33 lb | 1 sets x 12 | Load (lb): 20 | RIR: 5 | Rest: 90 sec
+- Back Extensions | Est. 1RM: 15 lb | 1 sets x 12 | Load (lb): 7.5 | RIR: 5 | Rest: 90 sec
+
+Legs
+- Leg Press | Est. 1RM: 222 lb | 2 sets x 8 | Load (lb): 155 | RIR: 5 | Rest: 3 min
+- RDL | Est. 1RM: 167 lb | 1 sets x 10 | Load (lb): 110 | RIR: 5 | Rest: 2 min
+- Leg Extension | Est. 1RM: 117 lb | 1 sets x 12 | Load (lb): 72.5 | RIR: 5 | Rest: 90 sec
+- Hamstring Curl | Est. 1RM: 107 lb | 1 sets x 12 | Load (lb): 67.5 | RIR: 5 | Rest: 90 sec
+- Calf Raises | Est. 1RM: 132 lb | 1 sets x 12 | Load (lb): 82.5 | RIR: 5 | Rest: 90 sec
+</textarea>
+
+              <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;">
+                <button onclick="saveLocal()">Save to browser</button>
+                <button onclick="loadLocal()">Load from browser</button>
+                <button onclick="resetDefaults()">Reset to this plan</button>
+              </div>
+
+              <p style="font-size:12px;color:#555;margin-top:8px;">
+                - Save to browser stores your text in this browser using localStorage.<br>
+                - Load from browser restores what you saved previously.
+              </p>
+            </div>
+          </div>
+
+          <script>
+            const sessionDefaultText = "=== Week 8 Inputs Snapshot ===\nGenerated on: 2026-12-12 09:02:07\n\nPush\n- Flat Press | Est. 1RM: 253 lb | 2 sets x 8 | Load (lb): 175 | RIR: 5 | Rest: 3 min\n- Incline Press | Est. 1RM: 207 lb | 1 sets x 10 | Load (lb): 135 | RIR: 5 | Rest: 2 min\n- Delt Raises | Est. 1RM: 29 lb | 1 sets x 12 | Load (lb): 17.5 | RIR: 5 | Rest: 90 sec\n- Tricep Pushdowns | Est. 1RM: 63 lb | 1 sets x 12 | Load (lb): 40 | RIR: 5 | Rest: 90 sec\n\nPull\n- Pulldown | Est. 1RM: 227 lb | 2 sets x 8 | Load (lb): 155 | RIR: 5 | Rest: 3 min\n- Incline Bench Chest-Supported Row | Est. 1RM: 80 lb | 1 sets x 10 | Load (lb): 50 | RIR: 5 | Rest: 2 min\n- Rear Delt Fly | Est. 1RM: 22 lb | 1 sets x 12 | Load (lb): 12.5 | RIR: 5 | Rest: 90 sec\n- Bicep Curl | Est. 1RM: 33 lb | 1 sets x 12 | Load (lb): 20 | RIR: 5 | Rest: 90 sec\n- Back Extensions | Est. 1RM: 15 lb | 1 sets x 12 | Load (lb): 7.5 | RIR: 5 | Rest: 90 sec\n\nLegs\n- Leg Press | Est. 1RM: 222 lb | 2 sets x 8 | Load (lb): 155 | RIR: 5 | Rest: 3 min\n- RDL | Est. 1RM: 167 lb | 1 sets x 10 | Load (lb): 110 | RIR: 5 | Rest: 2 min\n- Leg Extension | Est. 1RM: 117 lb | 1 sets x 12 | Load (lb): 72.5 | RIR: 5 | Rest: 90 sec\n- Hamstring Curl | Est. 1RM: 107 lb | 1 sets x 12 | Load (lb): 67.5 | RIR: 5 | Rest: 90 sec\n- Calf Raises | Est. 1RM: 132 lb | 1 sets x 12 | Load (lb): 82.5 | RIR: 5 | Rest: 90 sec\n";
+            const liftStorageKey = "cardioLiftInputs:easy";
+
+            document.addEventListener('DOMContentLoaded', () => {
+              const box = document.getElementById('liftInputBox');
+              const saved = localStorage.getItem(liftStorageKey);
+
+              if (saved && saved.trim().length > 0) {
+                box.value = saved;
+              } else {
+                box.value = sessionDefaultText;
+              }
+            });
+
+            function saveLocal() {
+              const box = document.getElementById('liftInputBox');
+              localStorage.setItem(liftStorageKey, box.value);
+              alert('Saved to this browser.');
+            }
+
+            function loadLocal() {
+              const saved = localStorage.getItem(liftStorageKey);
+
+              if (saved) {
+                document.getElementById('liftInputBox').value = saved;
+              } else {
+                alert('No browser-saved inputs found.');
+              }
+            }
+
+            function resetDefaults() {
+              document.getElementById('liftInputBox').value = sessionDefaultText;
+            }
+          </script>
+        </div>
+      </details>
+    </section>
+
+    <section id="progress-report">
+      <details class="collapsible">
+        <summary class="summary-header">Progress Report</summary>
+        <div class="collapse-body">
+          <div class="table-scroll">
+            <table>
+              <tr>
+                <th>Exercise</th>
+                <th>Est. 1RM (lb)</th>
+              </tr>
+
+              <tr>
+                <td>Flat Press</td>
+                <td>253</td>
+              </tr>
+
+              <tr>
+                <td>Incline Press</td>
+                <td>207</td>
+              </tr>
+
+              <tr>
+                <td>Delt Raises</td>
+                <td>29</td>
+              </tr>
+
+              <tr>
+                <td>Tricep Pushdowns</td>
+                <td>63</td>
+              </tr>
+
+              <tr>
+                <td>Pulldown</td>
+                <td>227</td>
+              </tr>
+
+              <tr>
+                <td>Incline Bench Chest-Supported Row</td>
+                <td>80</td>
+              </tr>
+
+              <tr>
+                <td>Rear Delt Fly</td>
+                <td>22</td>
+              </tr>
+
+              <tr>
+                <td>Bicep Curl</td>
+                <td>33</td>
+              </tr>
+
+              <tr>
+                <td>Back Extensions</td>
+                <td>15</td>
+              </tr>
+
+              <tr>
+                <td>Leg Press</td>
+                <td>222</td>
+              </tr>
+
+              <tr>
+                <td>RDL</td>
+                <td>167</td>
+              </tr>
+
+              <tr>
+                <td>Leg Extension</td>
+                <td>117</td>
+              </tr>
+
+              <tr>
+                <td>Hamstring Curl</td>
+                <td>107</td>
+              </tr>
+
+              <tr>
+                <td>Calf Raises</td>
+                <td>132</td>
+              </tr>
+
+            </table>
+          </div>
+        </div>
+      </details>
+    </section>
+
+  <section id="nutrition-goals">
+    <details class="collapsible">
+      <summary class="summary-header">Nutrition Guide</summary>
+      <div class="collapse-body">
+
+        <details class="week-collapsible" open>
+          <summary class="week-summary" style="background-color:#7B2D61; color:#FFFFFF;">
+            Calories and Macros
+          </summary>
+
+          <div class="week-section" style="--week-bg:#E3C9DA; --week-border:#7B2D61; background-color:var(--week-bg); border:8px solid var(--week-border);">
+            <div class="table-scroll">
+              <table>
+                <tr>
+                  <th>['Goal Type', 'Kcal', 'Protein (g)', 'Carbs (g)', 'Fat (g)', 'Fiber (g)']</th>
+
+                </tr>
+                <tr>
+                  <td>tdee_percentage</td>
+                  <td>carb_percentage</td>
+
+                </tr>
+              </table>
+            </div>
+
+            <div class="table-scroll">
+              <table>
+                <tr>
+                  <th>Calories</th>
+                  <th>Protein</th>
+                  <th>Carbs</th>
+                  <th>Fat</th>
+                  <th>Fiber</th>
+                </tr>
+                <tr>
+                  <td>2562</td>
+                  <td>158.1</td>
+                  <td>320.2</td>
+                  <td>72.1</td>
+                  <td>35.9</td>
+
+                </tr>
+              </table>
+            </div>
+          </div>
+        </details>
+
+      </div>
+    </details>
+  </section>
+
+  </div>
+</body>
+</html>
