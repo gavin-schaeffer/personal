@@ -1,0 +1,79 @@
+# TRAINING PLAN INTAKE
+# Fill in a copy of this text and send it back. Keep all section headings and the last line.
+# To generate the plan, run python3 health/code/main.py and paste the entire filled-in block.
+# Add --serve to enable Create next plan in the local browser view.
+# Enter one value per line. Lines starting with # are comments and can stay as written.
+
+[plan]
+name =
+# strength or cardio
+focus = strength
+# Strength has 2–5 lifting days. Cardio has 1–3 lifting days plus two easy runs.
+lifting_days = 3
+# beginner, medium, or advanced
+lifting_level = beginner
+# Optional Monday in YYYY-MM-DD format. Blank uses the first Monday on or after today.
+start_date =
+cycle = 1
+
+[adjustments]
+# Add a line for any lift you need to change. Use skip, lighter, or an exercise key as the value.
+# Write each change on its own line, such as back_squat = leg_press or rdl = skip.
+# Use only comfortable movements. If you have pain or an injury, speak with a qualified clinician.
+
+[lifts]
+# Enter a recent clean set as WEIGHT_LB REPS or WEIGHT_LB REPS LOAD_STEP_LB, such as 95 8 5.
+# Leave any unknown or unused exercise blank. For dumbbells, use pounds per dumbbell.
+# For per-side exercises, enter reps per side. For bodyweight with no added load, enter 0 and your reps.
+flat_press =
+incline_press =
+lateral_raises =
+shoulder_press =
+skull_crushers =
+tricep_pushdowns =
+barbell_back_row =
+barbell_curl =
+machine_row =
+seated_cable_row =
+pull_down =
+pullovers =
+rear_delts =
+incline_bench_support_back_row =
+back_extensions =
+back_squat =
+calf_raises =
+deadlift =
+hamstring_curl =
+leg_extension =
+leg_press =
+rdl =
+split_squat =
+
+[running]
+# Cardio only. Use a recent, typical walk/run. Leave this whole section blank if you're starting fresh.
+# Enter main-session minutes including any walk breaks, with warm-up and cooldown excluded.
+# Enter minutes as 24.5 or 24:30. Distance and longest continuous easy jog are optional.
+# Enter continuous_minutes = 0 if you only walked. Effort is easy or hard.
+miles =
+minutes =
+continuous_minutes =
+effort =
+
+[nutrition]
+# Optional. Blank fields keep the general nutrition guide in your report.
+# Use maintain, gain, or lose to set the direction of your calorie target.
+goal =
+# Bodyweight in pounds enables a protein target.
+weight_lb =
+# If you know your average daily calories while your weight was stable, enter them here.
+maintenance_kcal =
+# Otherwise fill in these four fields to estimate maintenance for adults 19 and older.
+# Select M or F for the equation, or leave it blank and supply maintenance_kcal if you know it.
+sex =
+age =
+# Enter feet,inches, such as 5,10.
+height =
+# Enter inactive, low active, active, or very active. Include your usual job and training activity.
+activity =
+
+END TRAINING PLAN

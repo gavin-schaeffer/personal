@@ -1,75 +1,151 @@
-EASY_SESSIONS = (
-    "Walk at a comfortable pace for 10 min.",
-    "5 rounds of 30 sec easy jogging and 2 min walking.",
-    "6 rounds of 30 sec easy jogging and 2 min walking.",
-    "6 rounds of 45 sec easy jogging and 1 min 45 sec walking.",
-    "6 rounds of 1 min easy jogging and 1 min 45 sec walking.",
-    "6 rounds of 1 min 30 sec easy jogging and 1 min 45 sec walking.",
-    "6 rounds of 2 min easy jogging and 1 min 30 sec walking.",
-    "5 rounds of 3 min easy jogging and 1 min 30 sec walking.",
-)
+from math import isfinite
 
-# Main-workout minutes, including any walk breaks. Each pair is Tuesday, Thursday.
-MEDIUM_MINUTES = (
-    (18, 12),
-    (20, 14),
-    (22, 15),
-    (18, 12),  # Lighter week
-    (24, 16),
-    (26, 17),
-    (28, 18),
-    (30, 19),
-)
-
-# Each pair is (Tuesday main workout, Thursday main workout).
-ADVANCED_SESSIONS = (
-    ("Run 24 min easy.", "Run 18 min easy."),
-    ("Run 26 min easy.", "Run 19 min easy."),
-    ("Run 28 min easy.", "Run 20 min easy."),
-    ("Run 24 min easy for a lighter week.", "Run 18 min easy."),
-    ("Run 30 min easy.", "Run 21 min easy."),
-    ("Run 32 min easy.", "Run 22 min easy."),
-    ("Run 34 min easy.", "Run 23 min easy."),
-    ("Run 35 min easy.", "Run 24 min easy."),
-)
-
-CARDIO_WEEKS = {
-    "easy": tuple((session, session) for session in EASY_SESSIONS),
-    "medium": tuple(
-        tuple(
-            f"Spend {minutes} min at an easy jog, with short walk breaks as needed."
-            for minutes in week
-        )
-        for week in MEDIUM_MINUTES
-    ),
-    "advanced": ADVANCED_SESSIONS,
-}
 
 CARDIO_DAY_OFFSETS = (1, 3)
-CARDIO_LIFT_TITLES = {0: "Push", 2: "Pull", 4: "Legs"}
 
 CARDIO_SESSION_GUIDE = (
-    "On a treadmill or a flat outdoor route, start with a 5-minute walk. "
-    "Keep the jog or run easy enough to speak in full sentences. "
-    "If talking gets hard, take a short walk break and count it in the workout time. "
-    "Start your cooldown walk when the main workout ends or when you reach "
-    "40 minutes or 3.25 miles, whichever comes first. Walk for up to 5 minutes. "
-    "End the session at 45 minutes or 3.5 miles, whichever comes first. "
-    "Count all walking and running toward both limits."
+    "Start with an easy walk for up to 5 minutes, then do the listed session. "
+    "The listed time includes walk breaks during your workout. Finish with an easy cooldown walk. "
+    "Keep the jog easy enough to speak in full sentences. Slow down or walk when talking becomes difficult."
 )
 
 CARDIO_RECOVERY_GUIDE = (
-    "Walk on Thursday if your legs feel tired before Friday's leg session. "
-    "Use Saturday and Sunday for rest or light walking. "
-    "Repeat the current week if it felt taxing. "
-    "After week 8, use the last week you completed comfortably for maintenance."
+    "Move up after both sessions feel comfortable and your legs recover for lifting. "
+    "Repeat the week or shorten your next session if fatigue carries over. "
+    "Avoid sudden jumps in how far you go in a session. Track time, distance, and effort to see your progress. "
+    "Stop a run that brings on pain. Consult a qualified medical professional if pain or injury limits running. "
+    "Keep both sessions light during the strength assessment week."
 )
 
+_ASSESSMENT_WEEK = (
+    "Walk up to 10 min at an easy pace.",
+    "Walk up to 10 min at an easy pace. Skip the walk if you need more recovery for the lift assessment.",
+)
 
-def normalize_cardio_rank(value: str) -> str:
-    rank = value.strip().lower()
-    abbreviations = {"e": "easy", "m": "medium", "a": "advanced"}
-    rank = abbreviations.get(rank, rank)
-    if rank not in CARDIO_WEEKS:
-        raise ValueError("Running level must be Easy (E), Medium (M), or Advanced (A).")
-    return rank
+# Weeks 4 and 8 repeat the previous dose to give the runner time to adapt.
+_BUILD_STEPS = (0, 1, 2, 2, 3, 4, 5, 5)
+
+
+def _number(baseline, key):
+    value = baseline.get(key)
+    if value is None or value == "":
+        return None
+    try:
+        value = float(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(f"Enter a number for {key.replace('_', ' ')}.") from exc
+    if not isfinite(value) or value < 0 or (value == 0 and key == "minutes"):
+        raise ValueError(f"Enter a valid value for {key.replace('_', ' ')}.")
+    return value
+
+
+def format_baseline_pace(baseline):
+    """Format the observed average pace, including any walk breaks."""
+    if not baseline:
+        return None
+    miles = _number(baseline, "miles")
+    minutes = _number(baseline, "minutes")
+    if not miles or minutes is None:
+        return None
+    seconds = minutes / miles * 60
+    if not isfinite(seconds) or seconds < 1:
+        return None
+    mins, secs = divmod(round(seconds), 60)
+    return f"{mins}:{secs:02d} per mile"
+
+
+def _floor_seconds(seconds, unit):
+    return int(seconds // unit) * unit
+
+
+def _duration(seconds):
+    minutes, seconds = divmod(seconds, 60)
+    if not minutes:
+        return f"{seconds} sec"
+    if not seconds:
+        return f"{minutes} min"
+    return f"{minutes} min {seconds} sec"
+
+
+def _beginner_weeks():
+    first_week = ("Walk 10 min at an easy pace.", "Walk 10 min at an easy pace.")
+    intervals = ((5, 30), (6, 30), (5, 45), (5, 60), (5, 75), (5, 90), (5, 100))
+    weeks = [first_week]
+    for rounds, jog_seconds in intervals:
+        jog = _duration(jog_seconds)
+        weeks.append((
+            f"Do {rounds} rounds of {jog} easy jogging and 2 min walking.",
+            f"Do {rounds - 1} rounds of {jog} easy jogging and 2 min walking.",
+        ))
+    return tuple(weeks)
+
+
+def _continuous_weeks(continuous, hard):
+    starting_minutes = min(40, continuous * (0.60 if hard else 0.85))
+    start_seconds = _floor_seconds(starting_minutes * 60, 30)
+    increase = max(30, min(120, _floor_seconds(start_seconds * 0.08, 30)))
+    weeks = []
+    for step in _BUILD_STEPS:
+        long_session = min(45 * 60, start_seconds + increase * step)
+        short_session = _floor_seconds(long_session * 0.72, 30)
+        weeks.append(tuple(
+            f"Jog {_duration(seconds)} at an easy, conversational effort. Take walk breaks as needed."
+            for seconds in (long_session, short_session)
+        ))
+    return tuple(weeks)
+
+
+def _run_walk_weeks(minutes, continuous, hard):
+    start_seconds = max(30, _floor_seconds(min(32, minutes * (0.60 if hard else 0.80)) * 60, 15))
+    if continuous is None:
+        starting_bout = min(1, minutes * (0.04 if hard else 0.06))
+    else:
+        starting_bout = continuous * (0.50 if hard else 0.70)
+    jog_seconds = max(10, _floor_seconds(min(6, starting_bout, start_seconds / 180) * 60, 5))
+    total_increase = max(15, min(90, _floor_seconds(start_seconds * 0.08, 15)))
+    jog_increase = max(5, min(30, _floor_seconds(jog_seconds * 0.20, 5)))
+    weeks = []
+    for step in _BUILD_STEPS:
+        long_session = min(40 * 60, start_seconds + total_increase * step)
+        short_session = max(30, _floor_seconds(long_session * 0.78, 15))
+        jog = _duration(jog_seconds + jog_increase * step)
+        weeks.append(tuple(
+            f"Spend {_duration(seconds)} alternating {jog} of easy jogging and 2 min of walking. "
+            "Start with a jog and walk through any time left at the end."
+            for seconds in (long_session, short_session)
+        ))
+    return tuple(weeks)
+
+
+def build_cardio_weeks(baseline):
+    """Return nine Tuesday/Thursday session pairs and an inferred running level.
+
+    Session elapsed time covers the main workout and its walk breaks. Report the
+    longest continuous easy jog separately when known. Distance records the
+    user's baseline pace and does not set a training speed.
+    """
+    baseline = baseline or {}
+    minutes = _number(baseline, "minutes")
+    continuous = _number(baseline, "continuous_minutes")
+    _number(baseline, "miles")
+    effort = str(baseline.get("effort") or "easy").strip().lower()
+    if effort not in {"easy", "hard"}:
+        raise ValueError("Choose easy or hard for baseline running effort.")
+    if minutes is not None and continuous is not None and continuous > minutes:
+        raise ValueError("Continuous jogging minutes must fit within elapsed workout minutes.")
+
+    hard = effort == "hard"
+    if minutes is None:
+        weeks, level = _beginner_weeks(), "beginner"
+    elif continuous is not None and continuous >= 12:
+        weeks = _continuous_weeks(continuous, hard)
+        level = "advanced" if continuous >= 25 and not hard else "medium"
+    else:
+        weeks = _run_walk_weeks(minutes, continuous, hard)
+        level = "medium" if not hard and continuous is not None and continuous >= 4 else "beginner"
+        if continuous == 0:
+            walk = _duration(max(15, _floor_seconds(min(minutes, 10) * 60, 15)))
+            first_week = (f"Walk {walk} at an easy pace.", f"Walk {walk} at an easy pace.")
+            weeks = (first_week, *weeks[:-1])
+
+    return weeks + (_ASSESSMENT_WEEK,), level
