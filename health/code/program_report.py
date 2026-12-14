@@ -27,8 +27,12 @@ STYLES = """
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 * { box-sizing: border-box; }
-html { scroll-padding-top: 6.5rem; }
-body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.5; }
+html { scroll-padding-top: calc(6.5rem + env(safe-area-inset-top, 0px)); }
+body {
+  margin: 0; background: var(--paper); color: var(--ink); line-height: 1.5;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+           env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
 a { color: var(--brand); }
 :focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
 [hidden] { display: none !important; }
@@ -58,8 +62,9 @@ h1 { font-size: clamp(2.35rem, 6vw, 4.4rem); font-weight: 820; letter-spacing: -
 .meta dt { color: hsl(var(--hue) 26% 89%); font-size: .83rem; }
 .meta dd { margin: .1rem 0 0; font-size: 1.2rem; font-weight: 730; }
 .week-nav {
-  position: sticky; z-index: 5; top: 0; padding: .6rem 0; background: var(--paper);
+  position: sticky; z-index: 5; top: env(safe-area-inset-top, 0px); padding: .6rem 0; background: var(--paper);
 }
+.week-picker, .mobile-label { display: none; }
 .week-nav ol { display: grid; grid-template-columns: repeat(9, 1fr); gap: .35rem; list-style: none; padding: 0; margin: 0; }
 .week-nav a {
   display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .27rem;
@@ -107,12 +112,12 @@ tbody tr:last-child > * { border-bottom: 0; }
 tbody th { font-size: .93rem; font-weight: 740; }
 .exercise-role, .load-note { display: block; font-size: .76rem; color: var(--muted); margin-top: .1rem; font-weight: 520; }
 .load { font-size: 1.06rem; font-weight: 760; }
-.lift-table td:not(:last-child) { white-space: nowrap; }
+.lift-table :where(td:not(:last-child)) { white-space: nowrap; }
 .lift-table td, .progress-table td { font-variant-numeric: tabular-nums; font-size: .89rem; }
 .progress-table td { white-space: nowrap; }
 .week-links { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1rem; font-size: .9rem; }
 .week-links a { min-height: 2.5rem; display: inline-flex; align-items: center; font-weight: 690; }
-.week-links a:last-child { margin-left: auto; }
+.week-links .next-week { margin-left: auto; }
 .guide-list { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .4rem; margin: 0 0 .8rem; }
 .guide-list div { padding: .7rem; border-radius: 9px; background: var(--wash); }
 .guide-list dt { font-weight: 720; }
@@ -192,7 +197,7 @@ textarea { display: block; width: 100%; min-height: 7rem; resize: vertical; }
   font: inherit; font-size: .85rem; text-decoration: underline; text-underline-offset: .15em; cursor: pointer;
 }
 .prior-log td { overflow-wrap: anywhere; }
-@media (max-width: 43rem) {
+@media screen and (max-width: 43rem) {
   .container { width: min(100% - 1.5rem, 67rem); }
   .topbar .container { align-items: start; padding-block: .65rem; }
   .utility { justify-content: end; }
@@ -204,27 +209,75 @@ textarea { display: block; width: 100%; min-height: 7rem; resize: vertical; }
   .week-heading h2 { margin-bottom: .2rem; }
   .lift-table th, .lift-table td { padding: .52rem .55rem; }
   .session-head, .session-body, .run-log { padding-inline: .65rem; }
+  .actual-set input, .run-log input, .run-log select, textarea, #next-block-text {
+    min-width: 0; min-height: 2.75rem; font-size: max(16px, 1rem);
+  }
+  textarea { min-height: 7rem; }
+  #next-block-text { min-height: 12rem; }
 }
-@media (max-width: 32rem) {
-  .week-nav ol { grid-template-columns: repeat(4, 1fr) minmax(2.5rem, 1fr); }
-  .week-nav li:last-child { grid-column: 4 / 6; }
-  .week-nav a { min-height: 2.3rem; }
+@media screen and (max-width: 36rem) {
+  html { scroll-padding-top: calc(1rem + env(safe-area-inset-top, 0px)); }
+  html.week-picker-ready { scroll-padding-top: calc(4.5rem + env(safe-area-inset-top, 0px)); }
+  .topbar .container { flex-direction: column; gap: .2rem; padding-block: .35rem; }
+  .utility { justify-content: start; gap: 0 .8rem; }
+  .utility a, .wordmark { display: inline-flex; min-height: 2.75rem; align-items: center; }
+  .hero { padding: 1rem; gap: 1rem; margin-top: .75rem; overflow-wrap: anywhere; }
+  .hero h1 { font-size: clamp(1.9rem, 8vw, 2.6rem); }
+  .meta { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem .75rem; }
+  .meta div { padding-top: .45rem; }
+  .meta dd { font-size: 1.05rem; }
+  .week-nav { position: static; padding-block: .45rem; }
+  .week-nav ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .week-nav li:last-child .long { display: inline; }
   .week-nav li:last-child .short { display: none; }
-  html { scroll-padding-top: 7rem; }
+  .week-picker-ready .week-nav { position: sticky; }
+  .week-picker-ready .week-nav ol { display: none; }
+  .week-picker-ready .week-picker {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center;
+    gap: .65rem; color: var(--brand); font-size: .86rem; font-weight: 700;
+  }
+  .week-picker select {
+    width: 100%; min-width: 0; padding: .35rem .55rem; border: 1px solid var(--brand);
+    border-radius: 8px; color: var(--ink); background: var(--surface); font: inherit; font-size: max(16px, 1rem);
+  }
+  .week-picker select, .week-nav a, .week-links a, details summary, .check,
+  .add-benchmark-set, .remove-benchmark-set, .actions button, #rebuild-next-block { min-height: 2.75rem; }
+  .session-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .45rem; }
+  .session-title { align-items: start; flex-direction: column; overflow-wrap: anywhere; }
+  .check { border: 1px solid var(--line); border-radius: 8px; padding-inline: .5rem; background: var(--surface); }
+  .check input { width: 1.125rem; height: 1.125rem; }
   .guide-list { grid-template-columns: 1fr; }
   .guide-list div { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: .6rem; }
-  .lift-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .lift-table tr { display: grid; grid-template-columns: 1.15fr 1fr .85fr; padding: .5rem .62rem; border-bottom: 1px solid var(--line); }
-  .lift-table tr:last-child { border-bottom: 0; }
-  .lift-table [scope="row"] { grid-column: 1 / -1; padding: 0 0 .35rem; }
-  .lift-table th, .lift-table td { border: 0; padding: 0 .1rem 0 0; min-width: 0; }
-  .lift-table td.actual-cell { grid-column: 1 / -1; padding-top: .45rem; }
-  .actual-set { grid-template-columns: repeat(2, minmax(4.2rem, 6rem)); }
-  .mobile-label { display: block; font-size: .67rem; color: var(--muted); }
-}
-@media (min-width: 32.001rem) {
-  .mobile-label { display: none; }
+  .lift-table, .progress-table, .prior-log,
+  .lift-table tbody, .progress-table tbody, .prior-log tbody { display: block; min-width: 0; }
+  :is(.lift-table, .progress-table, .prior-log) thead {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  }
+  :is(.lift-table, .progress-table, .prior-log) tbody tr {
+    display: grid; gap: .35rem .55rem; padding: .65rem; border-bottom: 1px solid var(--line);
+  }
+  :is(.lift-table, .progress-table, .prior-log) tbody tr:last-child { border-bottom: 0; }
+  .lift-table tbody tr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .progress-table tbody tr, .prior-log tbody tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :is(.lift-table, .progress-table, .prior-log) [scope="row"] { grid-column: 1 / -1; font-size: 1rem; }
+  .prior-log [scope="row"] { grid-row: 1; }
+  :is(.lift-table, .progress-table, .prior-log) tr > :is(th, td) {
+    border: 0; padding: 0; min-width: 0; white-space: normal; overflow-wrap: anywhere;
+  }
+  .lift-table td.actual-cell {
+    grid-column: 1 / -1; padding: .55rem; border-radius: 8px; background: var(--wash);
+  }
+  .actual-set, .run-log, .nutrition-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .run-log { align-items: end; }
+  .add-benchmark-set, .remove-benchmark-set {
+    padding-inline: .65rem; border: 1px solid var(--brand); border-radius: 8px;
+    background: var(--surface); text-decoration: none; font-weight: 670;
+  }
+  .add-benchmark-set { margin-top: .45rem; }
+  .mobile-label { display: block; font-size: .75rem; color: var(--muted); }
+  .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .actions button { padding-inline: .4rem; font-size: .9rem; }
+  #create-next-block { grid-column: 1 / -1; }
 }
 @media print {
   :root { --paper: white; --line: #aab; --ink: black; }
@@ -249,7 +302,9 @@ SCRIPT = r"""
 const root = document.querySelector('main');
 const weeks = Array.from(document.querySelectorAll('.week'));
 const links = Array.from(document.querySelectorAll('.week-nav a'));
+const weekPicker = document.querySelector('#week-picker');
 const storageKey = root.dataset.storageKey;
+const weekStorageKey = `${storageKey}:last-week`;
 let data = {};
 
 try {
@@ -268,14 +323,19 @@ function save() {
 }
 
 function showWeek(index, scroll = false) {
+  const selected = weeks[index];
   weeks.forEach((week, i) => { week.hidden = i !== index; });
   links.forEach((link, i) => {
     if (i === index) link.setAttribute('aria-current', 'true');
     else link.removeAttribute('aria-current');
   });
+  weekPicker.value = selected.id;
+  try {
+    localStorage.setItem(weekStorageKey, selected.id);
+  } catch { /* Week navigation also works without browser storage. */ }
   if (scroll) {
-    weeks[index].querySelector('h2').focus({preventScroll: true});
-    weeks[index].scrollIntoView();
+    selected.querySelector('h2').focus({preventScroll: true});
+    selected.scrollIntoView();
   }
 }
 
@@ -292,12 +352,22 @@ function openLinkedPanel() {
 const today = new Date();
 const todayDate = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
 const datedWeek = Math.floor((todayDate - Date.parse(root.dataset.start)) / 604800000);
+const defaultWeek = Math.min(Math.max(datedWeek, 0), weeks.length - 1);
+let homeWeek = defaultWeek;
+try {
+  const lastWeek = localStorage.getItem(weekStorageKey);
+  const remembered = weeks.findIndex(week => week.id === lastWeek);
+  if (remembered >= 0) homeWeek = remembered;
+} catch { /* Start on the calendar week if browser storage is unavailable. */ }
 const initialWeek = hashWeek();
-showWeek(initialWeek >= 0 ? initialWeek : Math.min(Math.max(datedWeek, 0), weeks.length - 1), initialWeek >= 0);
+document.documentElement.classList.add('week-picker-ready');
+weekPicker.addEventListener('change', () => { location.hash = weekPicker.value; });
+showWeek(initialWeek >= 0 ? initialWeek : homeWeek, initialWeek >= 0);
 openLinkedPanel();
 window.addEventListener('hashchange', () => {
   const index = hashWeek();
   if (index >= 0) showWeek(index, true);
+  else if (!location.hash) showWeek(homeWeek);
   openLinkedPanel();
 });
 
@@ -813,20 +883,25 @@ def _progress(exercises, peak_index, assessment):
             test["weight"] if test is not None else None
         )
         rows.append(f"""
-          <tr>
-            <th scope="row">{escape(exercise['name'])}</th>
-            <td>{baseline}</td><td>{first}</td><td>{peak}</td><td>{test_label}</td>
+          <tr role="row">
+            <th scope="row" role="rowheader">{escape(exercise['name'])}</th>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Starting est. 1RM</span>{baseline}</td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 1</span>{first}</td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week {peak_index + 1}</span>{peak}</td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week {peak_index + 3} target</span>{test_label}</td>
           </tr>""")
 
     return f"""
     <details class="plan-panel" id="lift-overview">
       <summary>Lift progression</summary>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Lift progression table">
-        <table class="progress-table">
-          <thead><tr><th scope="col">Exercise</th><th scope="col">Starting est. 1RM</th>
-              <th scope="col">Week 1</th><th scope="col">Week {peak_index + 1}</th>
-              <th scope="col">Week {peak_index + 3} target</th></tr></thead>
-          <tbody>{''.join(rows)}</tbody>
+        <table class="progress-table" role="table">
+          <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Exercise</th>
+              <th scope="col" role="columnheader">Starting est. 1RM</th>
+              <th scope="col" role="columnheader">Week 1</th>
+              <th scope="col" role="columnheader">Week {peak_index + 1}</th>
+              <th scope="col" role="columnheader">Week {peak_index + 3} target</th></tr></thead>
+          <tbody role="rowgroup">{''.join(rows)}</tbody>
         </table>
       </div>
     </details>"""
@@ -860,16 +935,22 @@ def _previous_log(prior_log, exercises):
             if set_number > 1:
                 label += f" · Set {set_number}"
             result = f"{parts[0]} lb × {parts[1]}" if len(parts) == 2 else value
-        rows.append(f'<tr><td>{escape(date)}</td><th scope="row">{escape(label)}</th><td>{escape(result)}</td></tr>')
+        rows.append(f"""
+          <tr role="row">
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Date</span>{escape(date)}</td>
+            <th scope="row" role="rowheader">{escape(label)}</th>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Actual result</span>{escape(result)}</td>
+          </tr>""")
 
     return f"""
     <details class="plan-panel" id="previous-log">
       <summary>Previous block log</summary>
       <div class="table-scroll" role="region" aria-label="Previous block results" tabindex="0">
-        <table class="prior-log">
-          <thead><tr><th scope="col">Date</th><th scope="col">Exercise or run</th>
-                     <th scope="col">Actual result</th></tr></thead>
-          <tbody>{''.join(rows)}</tbody>
+        <table class="prior-log" role="table">
+          <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Date</th>
+              <th scope="col" role="columnheader">Exercise or run</th>
+              <th scope="col" role="columnheader">Actual result</th></tr></thead>
+          <tbody role="rowgroup">{''.join(rows)}</tbody>
         </table>
       </div>
     </details>"""
@@ -937,6 +1018,7 @@ def render_program(
     storage_key = "training-plan-" + token_hex(12)
     lifts = dict(zip(lift_offsets, zip(lift_titles, lift_days)))
     week_navigation = []
+    week_options = []
     weeks = []
 
     for i in range(week_count):
@@ -948,6 +1030,8 @@ def render_program(
         label = "Benchmark" if assessment else "Taper" if taper else "Build"
         short_nav = "Test" if assessment else f"W{number}"
         long_nav = f"W{number} Test" if assessment else f"W{number}"
+        option_label = f"Week {number} · {label}" if taper or assessment else f"Week {number}"
+        week_options.append(f'<option value="week-{number}">{option_label}</option>')
         week_navigation.append(f"""
           <li><a href="#week-{number}" aria-label="Week {number}, {label.lower()}">
             <span class="long">{long_nav}</span><span class="short">{short_nav}</span>
@@ -975,7 +1059,7 @@ def render_program(
                     '<output id="assessment-progress" class="assessment-progress" aria-live="polite" hidden></output>')
         previous = f'<a href="#week-{number - 1}">← Week {number - 1}</a>' if i else ""
         next_label = "Benchmark →" if i + 1 == week_count - 1 else f"Week {number + 1} →"
-        following = f'<a href="#week-{number + 1}">{next_label}</a>' if not assessment else ""
+        following = f'<a href="#week-{number + 1}" class="next-week">{next_label}</a>' if not assessment else ""
         weeks.append(f"""
   <section class="week{' assessment' if assessment else ''}" id="week-{number}" aria-labelledby="title-{number}">
     <div class="week-heading">
@@ -1007,7 +1091,7 @@ def render_program(
 <html lang="en" style="--hue: {hue}; --accent-hue: {accent};">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{escape(name)} · {title}</title>
   <style>{STYLES}</style>
 </head>
@@ -1039,6 +1123,10 @@ def render_program(
       </dl>
     </section>
     <nav class="week-nav" aria-label="Jump to a training week">
+      <label class="week-picker" for="week-picker">
+        Workout week
+        <select id="week-picker">{''.join(week_options)}</select>
+      </label>
       <ol>{''.join(week_navigation)}</ol>
     </nav>
     <details class="plan-panel" id="training-guide">

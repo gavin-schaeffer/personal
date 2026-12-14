@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en" style="--hue: 169; --accent-hue: 335;">
+<html lang="en" style="--hue: 217; --accent-hue: 42;">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Gavin · Cardio & strength</title>
   <style>
 :root {
@@ -21,8 +21,12 @@
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 * { box-sizing: border-box; }
-html { scroll-padding-top: 6.5rem; }
-body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.5; }
+html { scroll-padding-top: calc(6.5rem + env(safe-area-inset-top, 0px)); }
+body {
+  margin: 0; background: var(--paper); color: var(--ink); line-height: 1.5;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+           env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
 a { color: var(--brand); }
 :focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
 [hidden] { display: none !important; }
@@ -52,8 +56,9 @@ h1 { font-size: clamp(2.35rem, 6vw, 4.4rem); font-weight: 820; letter-spacing: -
 .meta dt { color: hsl(var(--hue) 26% 89%); font-size: .83rem; }
 .meta dd { margin: .1rem 0 0; font-size: 1.2rem; font-weight: 730; }
 .week-nav {
-  position: sticky; z-index: 5; top: 0; padding: .6rem 0; background: var(--paper);
+  position: sticky; z-index: 5; top: env(safe-area-inset-top, 0px); padding: .6rem 0; background: var(--paper);
 }
+.week-picker, .mobile-label { display: none; }
 .week-nav ol { display: grid; grid-template-columns: repeat(9, 1fr); gap: .35rem; list-style: none; padding: 0; margin: 0; }
 .week-nav a {
   display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .27rem;
@@ -101,12 +106,12 @@ tbody tr:last-child > * { border-bottom: 0; }
 tbody th { font-size: .93rem; font-weight: 740; }
 .exercise-role, .load-note { display: block; font-size: .76rem; color: var(--muted); margin-top: .1rem; font-weight: 520; }
 .load { font-size: 1.06rem; font-weight: 760; }
-.lift-table td:not(:last-child) { white-space: nowrap; }
+.lift-table :where(td:not(:last-child)) { white-space: nowrap; }
 .lift-table td, .progress-table td { font-variant-numeric: tabular-nums; font-size: .89rem; }
 .progress-table td { white-space: nowrap; }
 .week-links { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1rem; font-size: .9rem; }
 .week-links a { min-height: 2.5rem; display: inline-flex; align-items: center; font-weight: 690; }
-.week-links a:last-child { margin-left: auto; }
+.week-links .next-week { margin-left: auto; }
 .guide-list { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .4rem; margin: 0 0 .8rem; }
 .guide-list div { padding: .7rem; border-radius: 9px; background: var(--wash); }
 .guide-list dt { font-weight: 720; }
@@ -186,7 +191,7 @@ textarea { display: block; width: 100%; min-height: 7rem; resize: vertical; }
   font: inherit; font-size: .85rem; text-decoration: underline; text-underline-offset: .15em; cursor: pointer;
 }
 .prior-log td { overflow-wrap: anywhere; }
-@media (max-width: 43rem) {
+@media screen and (max-width: 43rem) {
   .container { width: min(100% - 1.5rem, 67rem); }
   .topbar .container { align-items: start; padding-block: .65rem; }
   .utility { justify-content: end; }
@@ -198,27 +203,75 @@ textarea { display: block; width: 100%; min-height: 7rem; resize: vertical; }
   .week-heading h2 { margin-bottom: .2rem; }
   .lift-table th, .lift-table td { padding: .52rem .55rem; }
   .session-head, .session-body, .run-log { padding-inline: .65rem; }
+  .actual-set input, .run-log input, .run-log select, textarea, #next-block-text {
+    min-width: 0; min-height: 2.75rem; font-size: max(16px, 1rem);
+  }
+  textarea { min-height: 7rem; }
+  #next-block-text { min-height: 12rem; }
 }
-@media (max-width: 32rem) {
-  .week-nav ol { grid-template-columns: repeat(4, 1fr) minmax(2.5rem, 1fr); }
-  .week-nav li:last-child { grid-column: 4 / 6; }
-  .week-nav a { min-height: 2.3rem; }
+@media screen and (max-width: 36rem) {
+  html { scroll-padding-top: calc(1rem + env(safe-area-inset-top, 0px)); }
+  html.week-picker-ready { scroll-padding-top: calc(4.5rem + env(safe-area-inset-top, 0px)); }
+  .topbar .container { flex-direction: column; gap: .2rem; padding-block: .35rem; }
+  .utility { justify-content: start; gap: 0 .8rem; }
+  .utility a, .wordmark { display: inline-flex; min-height: 2.75rem; align-items: center; }
+  .hero { padding: 1rem; gap: 1rem; margin-top: .75rem; overflow-wrap: anywhere; }
+  .hero h1 { font-size: clamp(1.9rem, 8vw, 2.6rem); }
+  .meta { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem .75rem; }
+  .meta div { padding-top: .45rem; }
+  .meta dd { font-size: 1.05rem; }
+  .week-nav { position: static; padding-block: .45rem; }
+  .week-nav ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .week-nav li:last-child .long { display: inline; }
   .week-nav li:last-child .short { display: none; }
-  html { scroll-padding-top: 7rem; }
+  .week-picker-ready .week-nav { position: sticky; }
+  .week-picker-ready .week-nav ol { display: none; }
+  .week-picker-ready .week-picker {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center;
+    gap: .65rem; color: var(--brand); font-size: .86rem; font-weight: 700;
+  }
+  .week-picker select {
+    width: 100%; min-width: 0; padding: .35rem .55rem; border: 1px solid var(--brand);
+    border-radius: 8px; color: var(--ink); background: var(--surface); font: inherit; font-size: max(16px, 1rem);
+  }
+  .week-picker select, .week-nav a, .week-links a, details summary, .check,
+  .add-benchmark-set, .remove-benchmark-set, .actions button, #rebuild-next-block { min-height: 2.75rem; }
+  .session-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .45rem; }
+  .session-title { align-items: start; flex-direction: column; overflow-wrap: anywhere; }
+  .check { border: 1px solid var(--line); border-radius: 8px; padding-inline: .5rem; background: var(--surface); }
+  .check input { width: 1.125rem; height: 1.125rem; }
   .guide-list { grid-template-columns: 1fr; }
   .guide-list div { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: .6rem; }
-  .lift-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .lift-table tr { display: grid; grid-template-columns: 1.15fr 1fr .85fr; padding: .5rem .62rem; border-bottom: 1px solid var(--line); }
-  .lift-table tr:last-child { border-bottom: 0; }
-  .lift-table [scope="row"] { grid-column: 1 / -1; padding: 0 0 .35rem; }
-  .lift-table th, .lift-table td { border: 0; padding: 0 .1rem 0 0; min-width: 0; }
-  .lift-table td.actual-cell { grid-column: 1 / -1; padding-top: .45rem; }
-  .actual-set { grid-template-columns: repeat(2, minmax(4.2rem, 6rem)); }
-  .mobile-label { display: block; font-size: .67rem; color: var(--muted); }
-}
-@media (min-width: 32.001rem) {
-  .mobile-label { display: none; }
+  .lift-table, .progress-table, .prior-log,
+  .lift-table tbody, .progress-table tbody, .prior-log tbody { display: block; min-width: 0; }
+  :is(.lift-table, .progress-table, .prior-log) thead {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  }
+  :is(.lift-table, .progress-table, .prior-log) tbody tr {
+    display: grid; gap: .35rem .55rem; padding: .65rem; border-bottom: 1px solid var(--line);
+  }
+  :is(.lift-table, .progress-table, .prior-log) tbody tr:last-child { border-bottom: 0; }
+  .lift-table tbody tr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .progress-table tbody tr, .prior-log tbody tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :is(.lift-table, .progress-table, .prior-log) [scope="row"] { grid-column: 1 / -1; font-size: 1rem; }
+  .prior-log [scope="row"] { grid-row: 1; }
+  :is(.lift-table, .progress-table, .prior-log) tr > :is(th, td) {
+    border: 0; padding: 0; min-width: 0; white-space: normal; overflow-wrap: anywhere;
+  }
+  .lift-table td.actual-cell {
+    grid-column: 1 / -1; padding: .55rem; border-radius: 8px; background: var(--wash);
+  }
+  .actual-set, .run-log, .nutrition-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .run-log { align-items: end; }
+  .add-benchmark-set, .remove-benchmark-set {
+    padding-inline: .65rem; border: 1px solid var(--brand); border-radius: 8px;
+    background: var(--surface); text-decoration: none; font-weight: 670;
+  }
+  .add-benchmark-set { margin-top: .45rem; }
+  .mobile-label { display: block; font-size: .75rem; color: var(--muted); }
+  .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .actions button { padding-inline: .4rem; font-size: .9rem; }
+  #create-next-block { grid-column: 1 / -1; }
 }
 @media print {
   :root { --paper: white; --line: #aab; --ink: black; }
@@ -253,7 +306,7 @@ textarea { display: block; width: 100%; min-height: 7rem; resize: vertical; }
       </nav>
     </div>
   </header>
-  <main class="container" data-start="2026-12-14" data-storage-key="training-plan-92e2b6f0e343838abda4507f">
+  <main class="container" data-start="2026-12-14" data-storage-key="training-plan-e97745602a6584a33414f948">
     <section class="hero" aria-labelledby="plan-title">
       <div>
         <p class="eyebrow">Gavin’s plan · Block 1</p>
@@ -267,6 +320,10 @@ textarea { display: block; width: 100%; min-height: 7rem; resize: vertical; }
       </dl>
     </section>
     <nav class="week-nav" aria-label="Jump to a training week">
+      <label class="week-picker" for="week-picker">
+        Workout week
+        <select id="week-picker"><option value="week-1">Week 1</option><option value="week-2">Week 2</option><option value="week-3">Week 3</option><option value="week-4">Week 4</option><option value="week-5">Week 5</option><option value="week-6">Week 6</option><option value="week-7">Week 7</option><option value="week-8">Week 8 · Taper</option><option value="week-9">Week 9 · Benchmark</option></select>
+      </label>
       <ol>
           <li><a href="#week-1" aria-label="Week 1, build">
             <span class="long">W1</span><span class="short">W1</span>
@@ -786,7 +843,7 @@ textarea { display: block; width: 100%; min-height: 7rem; resize: vertical; }
           </tr></tbody>
       </table>
     </article>
-    <div class="week-links"><a href="#week-2">Week 2 →</a></div>
+    <div class="week-links"><a href="#week-2" class="next-week">Week 2 →</a></div>
   </section>
   <section class="week" id="week-2" aria-labelledby="title-2">
     <div class="week-heading">
@@ -1257,7 +1314,7 @@ textarea { display: block; width: 100%; min-height: 7rem; resize: vertical; }
           </tr></tbody>
       </table>
     </article>
-    <div class="week-links"><a href="#week-1">← Week 1</a><a href="#week-3">Week 3 →</a></div>
+    <div class="week-links"><a href="#week-1">← Week 1</a><a href="#week-3" class="next-week">Week 3 →</a></div>
   </section>
   <section class="week" id="week-3" aria-labelledby="title-3">
     <div class="week-heading">
@@ -1728,7 +1785,7 @@ textarea { display: block; width: 100%; min-height: 7rem; resize: vertical; }
           </tr></tbody>
       </table>
     </article>
-    <div class="week-links"><a href="#week-2">← Week 2</a><a href="#week-4">Week 4 →</a></div>
+    <div class="week-links"><a href="#week-2">← Week 2</a><a href="#week-4" class="next-week">Week 4 →</a></div>
   </section>
   <section class="week" id="week-4" aria-labelledby="title-4">
     <div class="week-heading">
@@ -2199,7 +2256,7 @@ textarea { display: block; width: 100%; min-height: 7rem; resize: vertical; }
           </tr></tbody>
       </table>
     </article>
-    <div class="week-links"><a href="#week-3">← Week 3</a><a href="#week-5">Week 5 →</a></div>
+    <div class="week-links"><a href="#week-3">← Week 3</a><a href="#week-5" class="next-week">Week 5 →</a></div>
   </section>
   <section class="week" id="week-5" aria-labelledby="title-5">
     <div class="week-heading">
@@ -2670,7 +2727,7 @@ textarea { display: block; width: 100%; min-height: 7rem; resize: vertical; }
           </tr></tbody>
       </table>
     </article>
-    <div class="week-links"><a href="#week-4">← Week 4</a><a href="#week-6">Week 6 →</a></div>
+    <div class="week-links"><a href="#week-4">← Week 4</a><a href="#week-6" class="next-week">Week 6 →</a></div>
   </section>
   <section class="week" id="week-6" aria-labelledby="title-6">
     <div class="week-heading">
@@ -3141,7 +3198,7 @@ textarea { display: block; width: 100%; min-height: 7rem; resize: vertical; }
           </tr></tbody>
       </table>
     </article>
-    <div class="week-links"><a href="#week-5">← Week 5</a><a href="#week-7">Week 7 →</a></div>
+    <div class="week-links"><a href="#week-5">← Week 5</a><a href="#week-7" class="next-week">Week 7 →</a></div>
   </section>
   <section class="week" id="week-7" aria-labelledby="title-7">
     <div class="week-heading">
@@ -3612,7 +3669,7 @@ textarea { display: block; width: 100%; min-height: 7rem; resize: vertical; }
           </tr></tbody>
       </table>
     </article>
-    <div class="week-links"><a href="#week-6">← Week 6</a><a href="#week-8">Week 8 →</a></div>
+    <div class="week-links"><a href="#week-6">← Week 6</a><a href="#week-8" class="next-week">Week 8 →</a></div>
   </section>
   <section class="week" id="week-8" aria-labelledby="title-8">
     <div class="week-heading">
@@ -4083,7 +4140,7 @@ textarea { display: block; width: 100%; min-height: 7rem; resize: vertical; }
           </tr></tbody>
       </table>
     </article>
-    <div class="week-links"><a href="#week-7">← Week 7</a><a href="#week-9">Benchmark →</a></div>
+    <div class="week-links"><a href="#week-7">← Week 7</a><a href="#week-9" class="next-week">Benchmark →</a></div>
   </section>
   <section class="week assessment" id="week-9" aria-labelledby="title-9">
     <div class="week-heading">
@@ -4606,70 +4663,117 @@ textarea { display: block; width: 100%; min-height: 7rem; resize: vertical; }
     <details class="plan-panel" id="lift-overview">
       <summary>Lift progression</summary>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Lift progression table">
-        <table class="progress-table">
-          <thead><tr><th scope="col">Exercise</th><th scope="col">Starting est. 1RM</th>
-              <th scope="col">Week 1</th><th scope="col">Week 7</th>
-              <th scope="col">Week 9 target</th></tr></thead>
-          <tbody>
-          <tr>
-            <th scope="row">Flat Press</th>
-            <td>255 lb<span class="load-note">From 225 lb × 4</span></td><td>190 lb</td><td>220 lb</td><td>225 lb</td>
+        <table class="progress-table" role="table">
+          <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Exercise</th>
+              <th scope="col" role="columnheader">Starting est. 1RM</th>
+              <th scope="col" role="columnheader">Week 1</th>
+              <th scope="col" role="columnheader">Week 7</th>
+              <th scope="col" role="columnheader">Week 9 target</th></tr></thead>
+          <tbody role="rowgroup">
+          <tr role="row">
+            <th scope="row" role="rowheader">Flat Press</th>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Starting est. 1RM</span>255 lb<span class="load-note">From 225 lb × 4</span></td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 1</span>190 lb</td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 7</span>220 lb</td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 9 target</span>225 lb</td>
           </tr>
-          <tr>
-            <th scope="row">Incline Press</th>
-            <td>203 lb<span class="load-note">From 145 lb × 12</span></td><td>125 lb</td><td>145 lb</td><td>145 lb</td>
+          <tr role="row">
+            <th scope="row" role="rowheader">Incline Press</th>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Starting est. 1RM</span>203 lb<span class="load-note">From 145 lb × 12</span></td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 1</span>125 lb</td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 7</span>145 lb</td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 9 target</span>145 lb</td>
           </tr>
-          <tr>
-            <th scope="row">Shoulder Press</th>
-            <td>70 lb<span class="load-note">From 55 lb × 8</span></td><td>40 lb</td><td>50 lb</td><td>50 lb</td>
+          <tr role="row">
+            <th scope="row" role="rowheader">Shoulder Press</th>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Starting est. 1RM</span>70 lb<span class="load-note">From 55 lb × 8</span></td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 1</span>40 lb</td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 7</span>50 lb</td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 9 target</span>50 lb</td>
           </tr>
-          <tr>
-            <th scope="row">Delt Raises</th>
-            <td>60 lb<span class="load-note">From 40 lb × 15</span></td><td>32.5 lb</td><td>35 lb</td><td>35 lb</td>
+          <tr role="row">
+            <th scope="row" role="rowheader">Delt Raises</th>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Starting est. 1RM</span>60 lb<span class="load-note">From 40 lb × 15</span></td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 1</span>32.5 lb</td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 7</span>35 lb</td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 9 target</span>35 lb</td>
           </tr>
-          <tr>
-            <th scope="row">Tricep Pushdowns</th>
-            <td>63 lb<span class="load-note">From 45 lb × 12</span></td><td>32.5 lb</td><td>37.5 lb</td><td>37.5 lb</td>
+          <tr role="row">
+            <th scope="row" role="rowheader">Tricep Pushdowns</th>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Starting est. 1RM</span>63 lb<span class="load-note">From 45 lb × 12</span></td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 1</span>32.5 lb</td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 7</span>37.5 lb</td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 9 target</span>37.5 lb</td>
           </tr>
-          <tr>
-            <th scope="row">Pulldown</th>
-            <td>215 lb<span class="load-note">From 170 lb × 8</span></td><td>160 lb</td><td>185 lb</td><td>190 lb</td>
+          <tr role="row">
+            <th scope="row" role="rowheader">Pulldown</th>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Starting est. 1RM</span>215 lb<span class="load-note">From 170 lb × 8</span></td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 1</span>160 lb</td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 7</span>185 lb</td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 9 target</span>190 lb</td>
           </tr>
-          <tr>
-            <th scope="row">Barbell Row</th>
-            <td>171 lb<span class="load-note">From 135 lb × 8</span></td><td>125 lb</td><td>145 lb</td><td>150 lb</td>
+          <tr role="row">
+            <th scope="row" role="rowheader">Barbell Row</th>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Starting est. 1RM</span>171 lb<span class="load-note">From 135 lb × 8</span></td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 1</span>125 lb</td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 7</span>145 lb</td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 9 target</span>150 lb</td>
           </tr>
-          <tr>
-            <th scope="row">Rear Delt Fly</th>
-            <td>21 lb<span class="load-note">From 15 lb × 12</span></td><td>10 lb</td><td>12.5 lb</td><td>12.5 lb</td>
+          <tr role="row">
+            <th scope="row" role="rowheader">Rear Delt Fly</th>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Starting est. 1RM</span>21 lb<span class="load-note">From 15 lb × 12</span></td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 1</span>10 lb</td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 7</span>12.5 lb</td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 9 target</span>12.5 lb</td>
           </tr>
-          <tr>
-            <th scope="row">Bicep Curl</th>
-            <td>53 lb<span class="load-note">From 40 lb × 10</span></td><td>27.5 lb</td><td>32.5 lb</td><td>32.5 lb</td>
+          <tr role="row">
+            <th scope="row" role="rowheader">Bicep Curl</th>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Starting est. 1RM</span>53 lb<span class="load-note">From 40 lb × 10</span></td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 1</span>27.5 lb</td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 7</span>32.5 lb</td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 9 target</span>32.5 lb</td>
           </tr>
-          <tr>
-            <th scope="row">Back Extensions</th>
-            <td>—<span class="load-note">From 0 lb × 15</span></td><td>—</td><td>—</td><td>Choose load</td>
+          <tr role="row">
+            <th scope="row" role="rowheader">Back Extensions</th>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Starting est. 1RM</span>—<span class="load-note">From 0 lb × 15</span></td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 1</span>—</td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 7</span>—</td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 9 target</span>Choose load</td>
           </tr>
-          <tr>
-            <th scope="row">Back Squat</th>
-            <td>180 lb<span class="load-note">From 135 lb × 10</span></td><td>135 lb</td><td>155 lb</td><td>160 lb</td>
+          <tr role="row">
+            <th scope="row" role="rowheader">Back Squat</th>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Starting est. 1RM</span>180 lb<span class="load-note">From 135 lb × 10</span></td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 1</span>135 lb</td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 7</span>155 lb</td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 9 target</span>160 lb</td>
           </tr>
-          <tr>
-            <th scope="row">RDL</th>
-            <td>171 lb<span class="load-note">From 135 lb × 8</span></td><td>105 lb</td><td>120 lb</td><td>120 lb</td>
+          <tr role="row">
+            <th scope="row" role="rowheader">RDL</th>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Starting est. 1RM</span>171 lb<span class="load-note">From 135 lb × 8</span></td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 1</span>105 lb</td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 7</span>120 lb</td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 9 target</span>120 lb</td>
           </tr>
-          <tr>
-            <th scope="row">Leg Extension</th>
-            <td>177 lb<span class="load-note">From 140 lb × 8</span></td><td>97.5 lb</td><td>107.5 lb</td><td>107.5 lb</td>
+          <tr role="row">
+            <th scope="row" role="rowheader">Leg Extension</th>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Starting est. 1RM</span>177 lb<span class="load-note">From 140 lb × 8</span></td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 1</span>97.5 lb</td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 7</span>107.5 lb</td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 9 target</span>107.5 lb</td>
           </tr>
-          <tr>
-            <th scope="row">Hamstring Curl</th>
-            <td>89 lb<span class="load-note">From 70 lb × 8</span></td><td>47.5 lb</td><td>52.5 lb</td><td>52.5 lb</td>
+          <tr role="row">
+            <th scope="row" role="rowheader">Hamstring Curl</th>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Starting est. 1RM</span>89 lb<span class="load-note">From 70 lb × 8</span></td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 1</span>47.5 lb</td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 7</span>52.5 lb</td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 9 target</span>52.5 lb</td>
           </tr>
-          <tr>
-            <th scope="row">Calf Raises</th>
-            <td>126 lb<span class="load-note">From 90 lb × 12</span></td><td>67.5 lb</td><td>77.5 lb</td><td>77.5 lb</td>
+          <tr role="row">
+            <th scope="row" role="rowheader">Calf Raises</th>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Starting est. 1RM</span>126 lb<span class="load-note">From 90 lb × 12</span></td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 1</span>67.5 lb</td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 7</span>77.5 lb</td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Week 9 target</span>77.5 lb</td>
           </tr></tbody>
         </table>
       </div>
@@ -4745,7 +4849,9 @@ textarea { display: block; width: 100%; min-height: 7rem; resize: vertical; }
 const root = document.querySelector('main');
 const weeks = Array.from(document.querySelectorAll('.week'));
 const links = Array.from(document.querySelectorAll('.week-nav a'));
+const weekPicker = document.querySelector('#week-picker');
 const storageKey = root.dataset.storageKey;
+const weekStorageKey = `${storageKey}:last-week`;
 let data = {};
 
 try {
@@ -4764,14 +4870,19 @@ function save() {
 }
 
 function showWeek(index, scroll = false) {
+  const selected = weeks[index];
   weeks.forEach((week, i) => { week.hidden = i !== index; });
   links.forEach((link, i) => {
     if (i === index) link.setAttribute('aria-current', 'true');
     else link.removeAttribute('aria-current');
   });
+  weekPicker.value = selected.id;
+  try {
+    localStorage.setItem(weekStorageKey, selected.id);
+  } catch { /* Week navigation also works without browser storage. */ }
   if (scroll) {
-    weeks[index].querySelector('h2').focus({preventScroll: true});
-    weeks[index].scrollIntoView();
+    selected.querySelector('h2').focus({preventScroll: true});
+    selected.scrollIntoView();
   }
 }
 
@@ -4788,12 +4899,22 @@ function openLinkedPanel() {
 const today = new Date();
 const todayDate = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
 const datedWeek = Math.floor((todayDate - Date.parse(root.dataset.start)) / 604800000);
+const defaultWeek = Math.min(Math.max(datedWeek, 0), weeks.length - 1);
+let homeWeek = defaultWeek;
+try {
+  const lastWeek = localStorage.getItem(weekStorageKey);
+  const remembered = weeks.findIndex(week => week.id === lastWeek);
+  if (remembered >= 0) homeWeek = remembered;
+} catch { /* Start on the calendar week if browser storage is unavailable. */ }
 const initialWeek = hashWeek();
-showWeek(initialWeek >= 0 ? initialWeek : Math.min(Math.max(datedWeek, 0), weeks.length - 1), initialWeek >= 0);
+document.documentElement.classList.add('week-picker-ready');
+weekPicker.addEventListener('change', () => { location.hash = weekPicker.value; });
+showWeek(initialWeek >= 0 ? initialWeek : homeWeek, initialWeek >= 0);
 openLinkedPanel();
 window.addEventListener('hashchange', () => {
   const index = hashWeek();
   if (index >= 0) showWeek(index, true);
+  else if (!location.hash) showWeek(homeWeek);
   openLinkedPanel();
 });
 
